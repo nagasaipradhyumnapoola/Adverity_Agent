@@ -1,4 +1,4 @@
-export type NavSection = "overview" | "workspace" | "backend" | "runs";
+export type NavSection = "overview" | "workspace" | "campaigns" | "backend" | "runs";
 
 export interface TraceStep {
   step_id: string;

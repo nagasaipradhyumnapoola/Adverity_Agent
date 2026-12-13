@@ -42,20 +42,17 @@ export const CreativeView: React.FC<Props> = ({ plan }) => {
   const segChartData = vsegs.map((s) => ({
     window: `${(Number(s.segment_start_ms) / 1000).toFixed(1)}–${(Number(s.segment_end_ms) / 1000).toFixed(1)}s`,
     ctaPer100: Number(((Number(s.cta_clicks) / Math.max(1, Number(s.playbacks_at_start))) * 100).toFixed(2)),
-    clicks: Number(s.cta_clicks),
-    starts: Number(s.playbacks_at_start),
   }));
 
   const candForAd = plan?.candidates.filter((c) => c.ad_variant_id === selectedAd) || [];
 
   return (
     <div className="space-y-5">
-      {/* Variant Selector Strip */}
-      <div className="rounded-xl border border-white/[0.1] bg-[#111319] p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="glass-frosted rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-editorial text-base font-bold">Multimodal Creative Studio</h2>
-          <p className="text-xs text-zinc-500">
-            Actual creative inspection (copy, CTA, Pillow pixel stats, WinRT OCR, and FFmpeg video segments).
+          <h2 className="font-editorial text-2xl font-semibold text-[#141414]">Multimodal Creative Studio</h2>
+          <p className="text-xs text-[#5A5650]">
+            Actual media inspection: ad copy, CTA, Pillow pixel telemetry, WinRT OCR, and FFmpeg video segments.
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -63,10 +60,10 @@ export const CreativeView: React.FC<Props> = ({ plan }) => {
             <button
               key={aid}
               onClick={() => setSelectedAd(aid)}
-              className={`px-3 py-1 rounded-full font-mono text-xs border transition ${
+              className={`px-3.5 py-1.5 rounded-full font-mono text-xs transition ${
                 selectedAd === aid
-                  ? "bg-zinc-900 text-white dark:bg-[#E5B36A] dark:text-[#090A0D] border-transparent"
-                  : "border-white/[0.1] hover:border-[#E5B36A]"
+                  ? "bg-[#141414] text-[#FAF9F6]"
+                  : "bg-white/75 text-[#5A5650] hover:text-[#141414]"
               }`}
             >
               {aid}
@@ -76,14 +73,17 @@ export const CreativeView: React.FC<Props> = ({ plan }) => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Media Player / Image Preview */}
-        <div className="lg:col-span-6 rounded-xl border border-white/[0.1] bg-[#111319] p-4 space-y-3">
+        <div className="lg:col-span-6 glass-frosted rounded-3xl p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-xs font-semibold flex items-center gap-1.5">
-              {kind === "video" ? <Film className="w-4 h-4 text-[#E5B36A]" /> : <ImageIcon className="w-4 h-4 text-blue-600" />}
-              {selectedAd} • {kind.toUpperCase()}
+            <span className="font-mono text-xs font-semibold flex items-center gap-1.5 text-[#141414]">
+              {kind === "video" ? (
+                <Film className="w-4 h-4 text-[#D97A4A]" />
+              ) : (
+                <ImageIcon className="w-4 h-4 text-[#3D6B5E]" />
+              )}
+              {selectedAd} · {kind.toUpperCase()}
             </span>
-            <span className="font-mono text-[11px] text-zinc-500">CTA: {String(ad.cta || "None")}</span>
+            <span className="font-mono text-[11px] text-[#5A5650]">CTA: {String(ad.cta || "None")}</span>
           </div>
 
           {kind === "video" && mediaPaths[0] ? (
@@ -92,125 +92,119 @@ export const CreativeView: React.FC<Props> = ({ plan }) => {
               key={mediaPaths[0]}
               src={`/${mediaPaths[0]}`}
               controls
-              className="w-full max-h-80 rounded-lg bg-black border border-white/[0.1]"
+              className="w-full max-h-80 rounded-2xl bg-[#141414]"
             />
           ) : (kind === "image" || kind === "gallery") && mediaPaths.length > 0 ? (
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
               {mediaPaths.slice(0, 4).map((mp) => (
                 <img
                   key={mp}
                   src={`/${mp}`}
                   alt={selectedAd}
-                  className="w-full max-h-64 object-contain rounded-lg bg-[#151821] border border-white/[0.06]"
+                  className="w-full max-h-64 object-contain rounded-2xl bg-white/80"
                 />
               ))}
             </div>
           ) : (
-            <div className="rounded-lg border border-dashed border-white/[0.1] p-8 text-center text-xs text-zinc-500">
-              Caption-only ad (no attached image or video).
+            <div className="rounded-2xl bg-white/55 p-8 text-center text-xs text-[#5A5650]">
+              Caption-only variant (no attached image or video).
             </div>
           )}
 
-          {/* Timestamped Video Segment Navigation Pills */}
           {vsegs.length > 0 && (
-            <div className="space-y-1.5">
-              <div className="font-mono text-[11px] text-zinc-500">Click a segment to seek video player:</div>
+            <div className="space-y-2">
+              <div className="font-mono text-[11px] text-[#5A5650]">Jump to playback segment:</div>
               <div className="flex flex-wrap gap-1.5">
                 {vsegs.map((s) => (
                   <button
                     key={String(s.segment_report_id)}
                     onClick={() => seekToMs(Number(s.segment_start_ms))}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-white/[0.1] bg-[#151821] hover:border-[#E5B36A] font-mono text-[11px]"
+                    className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/80 hover:bg-[#F9B98A]/35 font-mono text-[11px] transition"
                   >
-                    <Play className="w-3 h-3 text-[#E5B36A]" />
+                    <Play className="w-3 h-3 text-[#D97A4A]" />
                     {(Number(s.segment_start_ms) / 1000).toFixed(1)}s–{(Number(s.segment_end_ms) / 1000).toFixed(1)}s
-                    <span className="text-zinc-500">({String(s.cta_clicks)} CTA)</span>
+                    <span className="text-[#5A5650]">({String(s.cta_clicks)} CTA)</span>
                   </button>
                 ))}
               </div>
             </div>
           )}
 
-          {/* Extracted Copy & OCR */}
-          <div className="space-y-2 pt-2 border-t border-white/[0.06] text-xs">
+          <div className="space-y-2.5 pt-2 border-t border-[#141414]/8 text-xs">
             <div>
-              <span className="font-mono text-[10.5px] uppercase text-zinc-500">Ad Copy:</span>
-              <p className="mt-0.5 text-zinc-800 dark:text-zinc-200 bg-[#151821] p-2.5 rounded border border-white/[0.06]">
-                {String(ad.ad_copy || "(none)")}
-              </p>
+              <span className="font-mono text-[10.5px] uppercase text-[#5A5650]">Ad Copy</span>
+              <p className="mt-1 text-[#141414] bg-white/75 p-3 rounded-2xl">{String(ad.ad_copy || "(none)")}</p>
             </div>
             <div>
-              <span className="font-mono text-[10.5px] uppercase text-zinc-500">Observed WinRT OCR Text:</span>
-              <p className="mt-0.5 font-mono text-[11px] text-zinc-600 dark:text-zinc-400 bg-[#151821] p-2.5 rounded border border-white/[0.06]">
+              <span className="font-mono text-[10.5px] uppercase text-[#5A5650]">Observed WinRT OCR Text</span>
+              <p className="mt-1 font-mono text-[11px] text-[#5A5650] bg-white/75 p-3 rounded-2xl">
                 {String(obs.ocr_text || "(no text detected in visual frames)")}
               </p>
             </div>
           </div>
         </div>
 
-        {/* Segment Chart, Clearance & Recommendations */}
-        <div className="lg:col-span-6 space-y-4">
+        <div className="lg:col-span-6 space-y-5">
           {segChartData.length > 0 && (
-            <div className="rounded-xl border border-white/[0.1] bg-[#111319] p-4">
-              <h3 className="font-editorial text-sm font-bold mb-2">
-                Video Segment CTA Rate (Clicks per 100 Playbacks)
+            <div className="glass-frosted rounded-3xl p-5">
+              <h3 className="font-editorial text-xl font-semibold mb-2 text-[#141414]">
+                Video Segment CTA Rate (per 100 Starts)
               </h3>
               <div className="h-52">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={segChartData}>
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                    <XAxis dataKey="window" tick={{ fontSize: 10 }} />
-                    <YAxis tick={{ fontSize: 10 }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(20,20,20,0.08)" vertical={false} />
+                    <XAxis dataKey="window" tick={{ fontSize: 10, fill: "#5A5650" }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fontSize: 10, fill: "#5A5650" }} axisLine={false} tickLine={false} />
                     <Tooltip />
-                    <Bar dataKey="ctaPer100" name="CTA / 100 starts" fill="#E5B36A" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="ctaPer100" name="CTA / 100 starts" fill="#D97A4A" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             </div>
           )}
 
-          {/* Clearance & Recommendations */}
-          <div className="rounded-xl border border-white/[0.1] bg-[#111319] p-4 space-y-3">
-            <h3 className="font-editorial text-sm font-bold">Placement Clearances ({selectedAd})</h3>
+          <div className="glass-frosted rounded-3xl p-5 space-y-2.5">
+            <h3 className="font-editorial text-xl font-semibold text-[#141414]">
+              Placement Clearances ({selectedAd})
+            </h3>
             {candForAd.map((c) => (
               <div
                 key={c.scope_id}
-                className={`rounded-lg border p-2.5 text-xs ${
-                  c.creative_cleared
-                    ? "border-[#E5B36A]/35 bg-[#E5B36A]/10"
-                    : "border-red-500/30 bg-red-500/8"
+                className={`rounded-2xl p-3 text-xs ${
+                  c.creative_cleared ? "bg-[#3D6B5E]/10" : "bg-[#C94A38]/10"
                 }`}
               >
-                <div className="font-mono font-semibold">
+                <div className="font-mono font-semibold text-[#141414]">
                   {c.scope_id} ({c.region || c.country}) — {c.creative_cleared ? "CLEARED" : "BLOCKED"}
                 </div>
-                <div className="text-zinc-600 dark:text-zinc-300 mt-0.5">
+                <div className="text-[#5A5650] mt-0.5">
                   {c.creative_clearance_reason || "No special creative restriction."}
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="rounded-xl border border-white/[0.1] bg-[#111319] p-4 space-y-2.5">
-            <h3 className="font-editorial text-sm font-bold flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-amber-500" />
-              Evidence-Linked Creative Recommendations
+          <div className="glass-frosted rounded-3xl p-5 space-y-3">
+            <h3 className="font-editorial text-xl font-semibold flex items-center gap-2 text-[#141414]">
+              <Sparkles className="w-4 h-4 text-[#D97A4A]" />
+              Evidence-Linked Recommendations
             </h3>
             {plan && plan.creative_recommendations.length > 0 ? (
               plan.creative_recommendations.map((rec, i) => (
-                <div key={i} className="rounded-lg border border-white/[0.06] p-3 text-xs space-y-1">
+                <div key={i} className="rounded-2xl bg-white/75 p-3.5 text-xs space-y-1">
                   <div className="flex justify-between font-mono text-[11px]">
-                    <span className="font-bold">
-                      {rec.ad_variant_id ?? "New Creative Brief"} • {rec.element}
+                    <span className="font-semibold text-[#141414]">
+                      {rec.ad_variant_id ?? "New Creative Brief"} · {rec.element}
                     </span>
-                    {rec.reference && <span className="text-[#E5B36A]">{rec.reference}</span>}
+                    {rec.reference && <span className="text-[#D97A4A]">{rec.reference}</span>}
                   </div>
-                  <p className="font-medium text-zinc-800 dark:text-zinc-200">{rec.proposed_change}</p>
-                  {rec.reason && <p className="text-zinc-500">{rec.reason}</p>}
+                  <p className="font-medium text-[#141414]">{rec.proposed_change}</p>
+                  {rec.reason && <p className="text-[#5A5650]">{rec.reason}</p>}
                 </div>
               ))
             ) : (
-              <p className="text-xs text-zinc-500">No creative edit requested for {plan?.case_id}.</p>
+              <p className="text-xs text-[#5A5650]">No creative edit requested for {plan?.case_id}.</p>
             )}
           </div>
         </div>

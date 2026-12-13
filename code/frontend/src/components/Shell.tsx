@@ -1,12 +1,12 @@
 import React from "react";
-import { ArrowUpRight } from "lucide-react";
 import { NavSection } from "../types";
 
-const TOP_NAV: Array<{ id: NavSection; label: string }> = [
-  { id: "overview", label: "Overview" },
+const NAV_ITEMS: Array<{ id: NavSection; label: string }> = [
+  { id: "overview", label: "Story" },
   { id: "workspace", label: "Agent" },
-  { id: "backend", label: "Backend" },
-  { id: "runs", label: "Runs" },
+  { id: "campaigns", label: "Campaigns" },
+  { id: "backend", label: "Architecture" },
+  { id: "runs", label: "Runs & Eval" },
 ];
 
 interface ShellProps {
@@ -20,60 +20,61 @@ export const Shell: React.FC<ShellProps> = ({
   onSelectSection,
   children,
 }) => {
+  // Landing page renders edge-to-edge with zero top header and only a bottom CTA.
+  if (activeSection === "overview") {
+    return <div className="min-h-screen bg-[#FAF9F6] text-[#141414]">{children}</div>;
+  }
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#090A0D] text-zinc-100">
-      <header className="sticky top-0 z-30 bg-[#090A0D]/85 backdrop-blur-md border-b border-white/[0.06]">
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#141414]">
+      <header className="sticky top-0 z-30 glass-frosted">
+        <div className="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between gap-6">
           <button
             onClick={() => onSelectSection("overview")}
-            className="flex items-center gap-2.5"
+            className="flex items-center gap-2.5 group"
           >
             <img
               src="/adverity-logo.jpg"
               alt="Adverity Agent"
-              className="w-7 h-7 object-contain rounded bg-white p-0.5"
+              className="w-6 h-6 object-contain rounded-md"
             />
-            <span className="font-editorial text-xl tracking-wide text-zinc-100">
+            <span className="font-editorial text-2xl font-semibold tracking-tight text-[#141414]">
               Adverity
             </span>
           </button>
 
-          <nav className="flex items-center gap-1 p-1 rounded-full bg-[#12141B] border border-white/[0.08]">
-            {TOP_NAV.map((item) => {
+          <nav className="flex items-center gap-1 sm:gap-6 overflow-x-auto">
+            {NAV_ITEMS.map((item) => {
               const active = activeSection === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => onSelectSection(item.id)}
-                  className={`px-4 py-1.5 rounded-full text-xs font-medium transition ${
+                  className={`relative py-4 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
                     active
-                      ? "bg-[#E5B36A] text-[#090A0D]"
-                      : "text-zinc-400 hover:text-white"
+                      ? "text-[#141414]"
+                      : "text-[#5A5650] hover:text-[#141414]"
                   }`}
                 >
                   {item.label}
+                  {active && (
+                    <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#D97A4A] rounded-full" />
+                  )}
                 </button>
               );
             })}
           </nav>
 
-          <button
-            onClick={() => onSelectSection("workspace")}
-            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-white/15 bg-white/5 text-zinc-100 text-xs font-medium hover:border-[#E5B36A]/60 transition"
-          >
-            Open Agent <ArrowUpRight className="w-3.5 h-3.5 text-[#E5B36A]" />
-          </button>
+          <div className="hidden md:flex items-center gap-2 font-mono text-[11px] text-[#5A5650]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#3D6B5E]" />
+            <span>500/500 Verified</span>
+          </div>
         </div>
       </header>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-10">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-5 sm:px-6 py-8">
         {children}
       </main>
-
-      <footer className="max-w-6xl w-full mx-auto px-6 py-6 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-zinc-500 border-t border-white/[0.05]">
-        <span>Adverity Agent • HackerRank Orchestrate Dec 2026</span>
-        <span>30 Campaigns • 37/37 Samples • 500/500 Verified</span>
-      </footer>
     </div>
   );
 };

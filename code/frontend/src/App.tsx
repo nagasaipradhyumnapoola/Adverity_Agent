@@ -3,6 +3,7 @@ import { api } from "./api";
 import { Shell } from "./components/Shell";
 import { CampaignSummary, CaseSummary, DecisionPlan, NavSection } from "./types";
 import { BackendView } from "./views/BackendView";
+import { CampaignsView } from "./views/CampaignsView";
 import { LandingView } from "./views/LandingView";
 import { RunsView } from "./views/RunsView";
 import { WorkspaceView } from "./views/WorkspaceView";
@@ -14,12 +15,20 @@ export function App() {
   const [cases, setCases] = useState<CaseSummary[]>([]);
   const [selectedCaseId, setSelectedCaseId] = useState<string>("case_01");
   const [activePlan, setActivePlan] = useState<DecisionPlan | null>(null);
-  const [loadingPlan, setLoadingPlan] = useState<boolean>(false);
+  const [loadingPlan, setLoadingPlan] = useState(false);
 
   useEffect(() => {
     api.datasetStatus().then(setDatasetStatus).catch(() => {});
     api.campaigns().then(setCampaigns).catch(() => {});
-    api.cases().then(setCases).catch(() => {});
+    api
+      .cases()
+      .then((rows) => {
+        setCases(rows);
+        if (rows.length > 0 && !rows.some((r) => r.case_id === "case_01")) {
+          setSelectedCaseId(rows[0].case_id);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -27,15 +36,21 @@ export function App() {
     setLoadingPlan(true);
     api
       .solveCase(selectedCaseId)
-      .then((p) => setActivePlan(p))
+      .then(setActivePlan)
       .catch(() => {})
       .finally(() => setLoadingPlan(false));
   }, [selectedCaseId]);
 
+  const enterAgent = (caseId?: string) => {
+    if (caseId) setSelectedCaseId(caseId);
+    setSection("workspace");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
     <Shell activeSection={section} onSelectSection={setSection}>
       {section === "overview" && (
-        <LandingView datasetStatus={datasetStatus} onNavigate={setSection} />
+        <LandingView datasetStatus={datasetStatus} onOpenAgent={enterAgent} />
       )}
       {section === "workspace" && (
         <WorkspaceView
@@ -45,6 +60,17 @@ export function App() {
           onSelectCase={setSelectedCaseId}
           plan={activePlan}
           loading={loadingPlan}
+        />
+      )}
+      {section === "campaigns" && (
+        <CampaignsView
+          campaigns={campaigns}
+          selectedCaseId={selectedCaseId}
+          plan={activePlan}
+          onSelectCase={(cid) => {
+            setSelectedCaseId(cid);
+            setSection("workspace");
+          }}
         />
       )}
       {section === "backend" && <BackendView activePlan={activePlan} />}

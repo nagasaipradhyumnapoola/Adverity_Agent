@@ -37,15 +37,15 @@ export const BackendView: React.FC<Props> = ({ activePlan }) => {
   return (
     <div className="space-y-8">
       <div className="max-w-2xl space-y-2">
-        <div className="font-mono text-[11px] uppercase tracking-widest text-[#E5B36A]">
-          End-to-End Architecture
+        <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#D97A4A]">
+          End-to-End Deterministic Architecture
         </div>
-        <h1 className="font-editorial text-2xl sm:text-3xl font-bold">
+        <h1 className="font-editorial text-4xl font-semibold text-[#141414]">
           How the Backend Solves All 500 Requests
         </h1>
-        <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-          The website, FastAPI endpoints, and CLI batch runner (<code className="font-mono">python code/main.py</code>)
-          share one deterministic <code className="font-mono">AgentOrchestrator</code>. Click any node below to inspect live tool calls.
+        <p className="text-sm text-[#5A5650] leading-relaxed">
+          The website, FastAPI endpoints, and CLI batch runner (<code className="font-mono text-[#141414]">python code/main.py</code>)
+          share one deterministic <code className="font-mono text-[#141414]">AgentOrchestrator</code>. Click any node below to inspect live tool calls.
         </p>
       </div>
 
@@ -57,25 +57,22 @@ export const BackendView: React.FC<Props> = ({ activePlan }) => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {STAGES.map((st) => (
-          <div
-            key={st.num}
-            className="rounded-2xl border border-white/[0.08] bg-[#111319] p-5 space-y-1.5"
-          >
-            <div className="flex items-center justify-between font-mono text-[11px] text-zinc-500">
-              <span className="text-[#E5B36A] font-semibold">STAGE {st.num}</span>
+          <div key={st.num} className="glass-frosted rounded-3xl p-6 space-y-2">
+            <div className="flex items-center justify-between font-mono text-[11px] text-[#5A5650]">
+              <span className="text-[#D97A4A] font-semibold">STAGE {st.num}</span>
               <span>{st.file}</span>
             </div>
-            <h3 className="font-editorial text-base font-bold">{st.name}</h3>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">{st.desc}</p>
+            <h3 className="font-editorial text-2xl font-semibold text-[#141414]">{st.name}</h3>
+            <p className="text-xs sm:text-sm text-[#5A5650] leading-relaxed">{st.desc}</p>
           </div>
         ))}
       </div>
 
-      <div className="rounded-2xl border border-white/[0.08] bg-[#111319] p-5">
-        <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 mb-3">
+      <div className="glass-frosted rounded-3xl p-6">
+        <div className="font-mono text-[11px] uppercase tracking-wider text-[#5A5650] mb-3">
           SQLite Join Keys &amp; Data Flow
         </div>
-        <pre className="font-mono text-[11px] leading-relaxed text-zinc-700 dark:text-zinc-300 overflow-x-auto">
+        <pre className="font-mono text-xs leading-relaxed text-[#141414] overflow-x-auto">
 {`marketing_requests.csv (case_id, campaign_id, as_of)
   ├── campaign_briefs/*.md   [campaign_id]
   └── case_scopes.sqlite     [case_id -> scope_id, eligible, max_spend_usd]

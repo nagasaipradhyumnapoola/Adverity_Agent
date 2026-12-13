@@ -45,55 +45,56 @@ export const CampaignsView: React.FC<Props> = ({ campaigns, selectedCaseId, plan
   const campCases = (detail?.cases as Array<Record<string, unknown>>) || [];
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      {/* Campaign Selector */}
-      <div className="lg:col-span-4 rounded-xl border border-white/[0.1] bg-[#111319] p-4 max-h-[780px] overflow-y-auto space-y-2">
-        <div className="font-condensed uppercase tracking-wider text-xs text-zinc-500 mb-2">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="lg:col-span-4 glass-frosted rounded-3xl p-4 max-h-[790px] overflow-y-auto space-y-2">
+        <div className="font-mono uppercase tracking-wider text-[11px] text-[#5A5650] px-2 pb-1">
           30 Client Campaigns
         </div>
         {campaigns.map((c) => (
           <button
             key={c.campaign_id}
             onClick={() => setActiveCampId(c.campaign_id)}
-            className={`w-full text-left rounded-lg border p-3 transition ${
+            className={`w-full text-left rounded-2xl p-3.5 transition ${
               activeCampId === c.campaign_id
-                ? "border-[#E5B36A] bg-[#E5B36A]/10"
-                : "border-white/[0.06] hover:border-zinc-400"
+                ? "bg-[#F9B98A]/30"
+                : "bg-white/55 hover:bg-white/85"
             }`}
           >
-            <div className="flex justify-between font-mono text-[10.5px] text-zinc-500">
-              <span>{c.campaign_id}</span>
-              <span>{c.ad_count} ads ({c.peer_ad_count} peer)</span>
+            <div className="flex justify-between font-mono text-[10.5px] text-[#5A5650]">
+              <span className="font-semibold text-[#141414]">{c.campaign_id}</span>
+              <span>
+                {c.ad_count} ads ({c.peer_ad_count} peer)
+              </span>
             </div>
-            <div className="text-xs font-semibold mt-0.5">{c.title}</div>
+            <div className="text-xs font-medium text-[#141414] mt-1">{c.title}</div>
           </button>
         ))}
       </div>
 
-      {/* Campaign Brief, Variants & Exploratory Cutoff */}
-      <div className="lg:col-span-8 space-y-4">
-        <div className="rounded-xl border border-white/[0.1] bg-[#111319] p-5 space-y-3">
+      <div className="lg:col-span-8 space-y-5">
+        <div className="glass-frosted rounded-3xl p-6 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-editorial text-lg font-bold">{brief.title || activeCampId}</h2>
-            <span className="font-mono text-xs px-2 py-0.5 rounded bg-paper-200 dark:bg-obsidian-800">
+            <h2 className="font-editorial text-2xl font-semibold text-[#141414]">
+              {brief.title || activeCampId}
+            </h2>
+            <span className="font-mono text-xs px-3 py-1 rounded-full bg-white/80 text-[#5A5650]">
               {brief.filename}
             </span>
           </div>
-          <pre className="whitespace-pre-wrap text-xs text-zinc-700 dark:text-zinc-300 font-sans leading-relaxed bg-[#151821] p-4 rounded-lg border border-white/[0.06]">
+          <pre className="whitespace-pre-wrap text-xs text-[#141414]/85 font-sans leading-relaxed bg-white/65 p-4 rounded-2xl">
             {brief.content}
           </pre>
         </div>
 
-        {/* Exploratory Historical Cutoff Selector (Never mutates scored request) */}
-        <div className="rounded-xl border border-white/[0.1] bg-[#111319] p-5 space-y-3">
+        <div className="glass-frosted rounded-3xl p-6 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="font-editorial text-sm font-bold flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-[#E5B36A]" />
+              <h3 className="font-editorial text-xl font-semibold flex items-center gap-2 text-[#141414]">
+                <Calendar className="w-4 h-4 text-[#D97A4A]" />
                 Exploratory Historical Cutoff Simulator
               </h3>
-              <p className="text-xs text-zinc-500">
-                Test how {selectedCaseId} changes if solved at a different cutoff date (official scored request remains untouched).
+              <p className="text-xs text-[#5A5650]">
+                Test how {selectedCaseId} behaves at an earlier or later cutoff without mutating scored records.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -101,12 +102,12 @@ export const CampaignsView: React.FC<Props> = ({ campaigns, selectedCaseId, plan
                 type="date"
                 value={exploratoryDate}
                 onChange={(e) => setExploratoryDate(e.target.value)}
-                className="px-2.5 py-1.5 text-xs font-mono rounded-lg border border-white/[0.1] bg-[#151821]"
+                className="px-3 py-1.5 text-xs font-mono rounded-full bg-white/80 text-[#141414]"
               />
               <button
                 onClick={runCutoffExperiment}
                 disabled={runningExp}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 text-white dark:bg-[#E5B36A] dark:text-[#090A0D] text-xs font-medium"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#141414] text-[#FAF9F6] hover:bg-[#D97A4A] text-xs font-medium transition"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${runningExp ? "animate-spin" : ""}`} />
                 Re-simulate
@@ -115,54 +116,54 @@ export const CampaignsView: React.FC<Props> = ({ campaigns, selectedCaseId, plan
           </div>
 
           {exploratoryPlan && (
-            <div className="rounded-lg border border-[#E5B36A]/35 bg-[#E5B36A]/10 p-3 text-xs space-y-1">
-              <div className="font-mono font-semibold">
-                Simulated as_of={exploratoryPlan.as_of} • Unallocated=${exploratoryPlan.unallocated_budget_usd} • Allocations={JSON.stringify(exploratoryPlan.allocations)}
+            <div className="rounded-2xl bg-[#F9B98A]/25 p-4 text-xs space-y-1">
+              <div className="font-mono font-semibold text-[#141414]">
+                Simulated as_of={exploratoryPlan.as_of} · Unallocated=${exploratoryPlan.unallocated_budget_usd} ·
+                Allocations={JSON.stringify(exploratoryPlan.allocations)}
               </div>
-              <div>{exploratoryPlan.rationale}</div>
+              <div className="text-[#5A5650]">{exploratoryPlan.rationale}</div>
             </div>
           )}
         </div>
 
-        {/* Campaign Ads & Cases */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-xl border border-white/[0.1] bg-[#111319] p-4">
-            <h3 className="font-condensed uppercase tracking-wider text-xs text-zinc-500 mb-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="glass-frosted rounded-3xl p-5">
+            <h3 className="font-mono uppercase tracking-wider text-[11px] text-[#5A5650] mb-3">
               Ad Variants ({ads.length})
             </h3>
             <div className="space-y-2 max-h-64 overflow-y-auto">
               {ads.map((a) => (
-                <div key={a.ad_id} className="rounded-lg border border-white/[0.06] p-2.5 text-xs">
+                <div key={a.ad_id} className="rounded-2xl bg-white/65 p-3 text-xs">
                   <div className="flex justify-between font-mono text-[10.5px]">
-                    <span className="font-bold">{a.ad_id}</span>
-                    <span className={a.ad_source === "peer" ? "text-amber-600" : "text-[#E5B36A]"}>
+                    <span className="font-semibold text-[#141414]">{a.ad_id}</span>
+                    <span className={a.ad_source === "peer" ? "text-[#D97A4A]" : "text-[#3D6B5E]"}>
                       {a.ad_source} ({a.brand})
                     </span>
                   </div>
-                  <p className="text-zinc-600 dark:text-zinc-400 mt-1 line-clamp-2">{a.ad_copy || "(no copy)"}</p>
+                  <p className="text-[#5A5650] mt-1 line-clamp-2">{a.ad_copy || "(no copy)"}</p>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="rounded-xl border border-white/[0.1] bg-[#111319] p-4">
-            <h3 className="font-condensed uppercase tracking-wider text-xs text-zinc-500 mb-2">
+          <div className="glass-frosted rounded-3xl p-5">
+            <h3 className="font-mono uppercase tracking-wider text-[11px] text-[#5A5650] mb-3">
               Campaign Requests ({campCases.length})
             </h3>
-            <div className="space-y-1.5 max-h-64 overflow-y-auto">
+            <div className="space-y-2 max-h-64 overflow-y-auto">
               {campCases.map((cs) => (
                 <button
                   key={String(cs.case_id)}
                   onClick={() => onSelectCase(String(cs.case_id))}
-                  className="w-full text-left rounded-lg border border-white/[0.06] p-2 text-xs hover:border-[#E5B36A]"
+                  className="w-full text-left rounded-2xl bg-white/65 hover:bg-white p-3 text-xs transition"
                 >
                   <div className="flex justify-between font-mono text-[10.5px]">
-                    <span className="font-semibold">{String(cs.case_id)}</span>
-                    <span>
-                      {String(cs.split)} • ${String(cs.budget_usd)} • {String(cs.as_of)}
+                    <span className="font-semibold text-[#141414]">{String(cs.case_id)}</span>
+                    <span className="text-[#5A5650]">
+                      {String(cs.split)} · ${String(cs.budget_usd)} · {String(cs.as_of)}
                     </span>
                   </div>
-                  <div className="text-zinc-500 truncate">{String(cs.question)}</div>
+                  <div className="text-[#5A5650] truncate mt-0.5">{String(cs.question)}</div>
                 </button>
               ))}
             </div>

@@ -24,20 +24,19 @@ interface FlowNodeDef {
   y: number;
   w: number;
   h: number;
-  accent: string;
   icon: React.ComponentType<{ className?: string }>;
 }
 
 const NODES: FlowNodeDef[] = [
-  { id: "intent_compiler", label: "Business Intent Compiler", sublabel: "Typed Contract & Cutoffs", x: 30, y: 120, w: 175, h: 66, accent: "emerald", icon: Cpu },
-  { id: "temporal_evidence", label: "Temporal Evidence Engine", sublabel: "Read-Only SQLite <= as_of", x: 245, y: 120, w: 185, h: 66, accent: "blue", icon: Database },
-  { id: "funnel_intel", label: "Funnel & Root-Cause", sublabel: "Stage Drop-off Diagnosis", x: 480, y: 18, w: 175, h: 58, accent: "amber", icon: Layers },
-  { id: "creative_intel", label: "Multimodal Creative", sublabel: "FFmpeg • OCR • Clearances", x: 480, y: 92, w: 175, h: 58, accent: "purple", icon: Eye },
-  { id: "experiment_intel", label: "Experiment Science", sublabel: "A/B Arms • Confounding", x: 480, y: 166, w: 175, h: 58, accent: "cyan", icon: FlaskConical },
-  { id: "finance_intel", label: "Finance & Stress Math", sublabel: "CPO • Net Value • +1 Risk", x: 480, y: 240, w: 175, h: 58, accent: "emerald", icon: Activity },
-  { id: "optimizer", label: "MILP / LP Optimizer", sublabel: "SciPy Caps & Guardrails", x: 705, y: 120, w: 175, h: 66, accent: "blue", icon: GitBranch },
-  { id: "synthesizer", label: "Decision Synthesizer", sublabel: "Grounded Plan & Citations", x: 920, y: 55, w: 170, h: 62, accent: "emerald", icon: Sparkles },
-  { id: "verifier", label: "Independent Verifier", sublabel: "Recompute + Repair Loop", x: 920, y: 185, w: 170, h: 66, accent: "emerald", icon: ShieldCheck },
+  { id: "intent_compiler", label: "Business Intent Compiler", sublabel: "Typed Contract & Cutoffs", x: 30, y: 120, w: 175, h: 66, icon: Cpu },
+  { id: "temporal_evidence", label: "Temporal Evidence Engine", sublabel: "Read-Only SQLite <= as_of", x: 245, y: 120, w: 185, h: 66, icon: Database },
+  { id: "funnel_intel", label: "Funnel & Root-Cause", sublabel: "Stage Drop-off Diagnosis", x: 480, y: 18, w: 175, h: 58, icon: Layers },
+  { id: "creative_intel", label: "Multimodal Creative", sublabel: "FFmpeg · OCR · Clearances", x: 480, y: 92, w: 175, h: 58, icon: Eye },
+  { id: "experiment_intel", label: "Experiment Science", sublabel: "A/B Arms · Confounding", x: 480, y: 166, w: 175, h: 58, icon: FlaskConical },
+  { id: "finance_intel", label: "Finance & Stress Math", sublabel: "CPO · Net Value · +1 Risk", x: 480, y: 240, w: 175, h: 58, icon: Activity },
+  { id: "optimizer", label: "MILP / LP Optimizer", sublabel: "SciPy Caps & Guardrails", x: 705, y: 120, w: 175, h: 66, icon: GitBranch },
+  { id: "synthesizer", label: "Decision Synthesizer", sublabel: "Grounded Plan & Citations", x: 920, y: 55, w: 170, h: 62, icon: Sparkles },
+  { id: "verifier", label: "Independent Verifier", sublabel: "Recompute + Repair Loop", x: 920, y: 185, w: 170, h: 66, icon: ShieldCheck },
 ];
 
 const EDGES: Array<{ from: string; to: string; dashed?: boolean; label?: string }> = [
@@ -110,29 +109,27 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
 
   const activeStepNodeId = replayIndex >= 0 && effectiveSteps[replayIndex] ? effectiveSteps[replayIndex].node_id : null;
   const selectedSteps = nodeSteps(selectedNodeId);
-
   const nodeMap = Object.fromEntries(NODES.map((n) => [n.id, n]));
 
   return (
-    <div className="rounded-xl border border-white/[0.1] bg-white/90 dark:bg-obsidian-900/95 overflow-hidden">
-      {/* Header bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-white/[0.1] bg-paper-50 dark:bg-obsidian-850">
-        <div className="flex items-center gap-2.5">
-          <span className="inline-flex h-2 w-2 rounded-full bg-[#E5B36A] animate-pulse" />
-          <h3 className="font-editorial text-sm font-bold tracking-tight">
-            Autonomous Decision Architecture &amp; Tool-Calling Graph
+    <div className="glass-frosted rounded-3xl overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-[#141414]/8">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="inline-flex h-2 w-2 rounded-full bg-[#D97A4A] animate-pulse" />
+          <h3 className="font-editorial text-xl font-semibold text-[#141414]">
+            Autonomous Tool-Calling Graph
           </h3>
           {caseId && (
-            <span className="font-mono text-[11px] px-2 py-0.5 rounded border border-white/[0.1] bg-[#111319] text-zinc-600 dark:text-zinc-300">
+            <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-white/80 text-[#5A5650]">
               {caseId}
             </span>
           )}
           {verdict && (
             <span
-              className={`font-mono text-[11px] px-2 py-0.5 rounded font-semibold ${
+              className={`font-mono text-[11px] px-2.5 py-0.5 rounded-full font-semibold ${
                 verdict === "PASS"
-                  ? "bg-[#E5B36A]/15 text-[#F0C98D] border border-[#E5B36A]/35"
-                  : "bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/30"
+                  ? "bg-[#3D6B5E]/15 text-[#3D6B5E]"
+                  : "bg-[#C94A38]/15 text-[#C94A38]"
               }`}
             >
               VERIFIER: {verdict}
@@ -140,12 +137,12 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
           )}
         </div>
         <div className="flex items-center gap-2">
-          <span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
-            {effectiveSteps.length} tool calls • {effectiveSteps.reduce((acc, s) => acc + s.duration_ms, 0).toFixed(1)} ms total
+          <span className="font-mono text-[11px] text-[#5A5650]">
+            {effectiveSteps.length} calls · {effectiveSteps.reduce((acc, s) => acc + s.duration_ms, 0).toFixed(1)} ms
           </span>
           <button
             onClick={startReplay}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-white dark:bg-[#E5B36A] dark:text-[#090A0D] hover:opacity-90 transition"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#141414] text-[#FAF9F6] hover:bg-[#D97A4A] transition"
           >
             <Play className="w-3 h-3" />
             {isPlaying ? "Replaying..." : "Replay Execution"}
@@ -156,7 +153,7 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
                 setIsPlaying(false);
                 setReplayIndex(-1);
               }}
-              className="p-1.5 rounded-lg border border-white/[0.1] hover:bg-paper-200 dark:hover:bg-obsidian-800"
+              className="p-1.5 rounded-full bg-white/80 hover:bg-white text-[#141414]"
               title="Reset replay"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -165,42 +162,27 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
         </div>
       </div>
 
-      {/* Interactive SVG DAG */}
-      <div className={`w-full overflow-x-auto paper-grain ${compact ? "p-2" : "p-4"}`}>
+      <div className={`w-full overflow-x-auto ${compact ? "p-2" : "p-5"}`}>
         <svg viewBox="0 0 1120 315" className="w-full min-w-[780px] h-auto select-none">
           <defs>
-            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" className="fill-zinc-400 dark:fill-zinc-500" />
+            <marker id="arrowLight" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#9E978D" />
             </marker>
-            <marker id="arrowActive" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" className="fill-[#E5B36A]" />
+            <marker id="arrowPeach" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97A4A" />
             </marker>
           </defs>
 
-          {/* Edges */}
           {EDGES.map((e, i) => {
             const a = nodeMap[e.from];
             const b = nodeMap[e.to];
             if (!a || !b) return null;
             if (e.dashed) {
-              // Repair loopback path under optimizer/verifier
               const pathD = `M ${a.x + a.w / 2} ${a.y + a.h} C ${a.x + a.w / 2} ${a.y + a.h + 45}, ${b.x + b.w / 2} ${b.y + b.h + 110}, ${b.x + b.w / 2} ${b.y + b.h}`;
               return (
                 <g key={i}>
-                  <path
-                    d={pathD}
-                    fill="none"
-                    className="stroke-amber-500/70"
-                    strokeWidth={1.6}
-                    strokeDasharray="4 4"
-                    markerEnd="url(#arrow)"
-                  />
-                  <text
-                    x={(a.x + b.x + b.w) / 2}
-                    y={298}
-                    textAnchor="middle"
-                    className="fill-amber-600 dark:fill-amber-400 font-mono text-[10px]"
-                  >
+                  <path d={pathD} fill="none" stroke="#D97A4A" strokeOpacity="0.6" strokeWidth={1.6} strokeDasharray="4 4" markerEnd="url(#arrowPeach)" />
+                  <text x={(a.x + b.x + b.w) / 2} y={298} textAnchor="middle" className="fill-[#D97A4A] font-mono text-[10px]">
                     Targeted Repair Loop (bounded &lt;= 2)
                   </text>
                 </g>
@@ -217,18 +199,14 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
                 key={i}
                 d={`M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`}
                 fill="none"
-                className={`${
-                  isActive
-                    ? "stroke-[#E5B36A] animate-flow-dash"
-                    : "stroke-zinc-300 dark:stroke-zinc-700"
-                }`}
+                className={isActive ? "animate-flow-dash" : ""}
+                stroke={isActive ? "#D97A4A" : "#CFCAC2"}
                 strokeWidth={isActive ? 2.2 : 1.5}
-                markerEnd={isActive ? "url(#arrowActive)" : "url(#arrow)"}
+                markerEnd={isActive ? "url(#arrowPeach)" : "url(#arrowLight)"}
               />
             );
           })}
 
-          {/* Nodes */}
           {NODES.map((n) => {
             const steps = nodeSteps(n.id);
             const totalMs = steps.reduce((acc, s) => acc + s.duration_ms, 0);
@@ -237,44 +215,31 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
             const hasFail = steps.some((s) => s.status === "failed");
             const Icon = n.icon;
             return (
-              <g
-                key={n.id}
-                onClick={() => setSelectedNodeId(n.id)}
-                className="cursor-pointer group"
-              >
+              <g key={n.id} onClick={() => setSelectedNodeId(n.id)} className="cursor-pointer group">
                 <rect
                   x={n.x}
                   y={n.y}
                   width={n.w}
                   height={n.h}
-                  rx={10}
-                  className={`transition-all ${
-                    isSelected || isPulsing
-                      ? "fill-[#E5B36A]/10 dark:fill-[#E5B36A]/15 stroke-[#E5B36A]"
-                      : hasFail
-                      ? "fill-red-500/10 stroke-red-500"
-                      : "fill-white dark:fill-obsidian-850 stroke-paper-300 dark:stroke-obsidian-700 group-hover:stroke-zinc-500"
-                  }`}
+                  rx={14}
+                  fill={isSelected || isPulsing ? "#FFF1E5" : hasFail ? "#FEE2E2" : "#FFFFFF"}
+                  stroke={isSelected || isPulsing ? "#D97A4A" : hasFail ? "#C94A38" : "#E6E1D8"}
                   strokeWidth={isSelected || isPulsing ? 2 : 1.2}
                 />
-                <foreignObject x={n.x + 8} y={n.y + 7} width={n.w - 16} height={n.h - 14}>
+                <foreignObject x={n.x + 9} y={n.y + 8} width={n.w - 18} height={n.h - 16}>
                   <div className="flex flex-col justify-between h-full">
                     <div className="flex items-center justify-between gap-1">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <Icon className={`w-3.5 h-3.5 shrink-0 ${isSelected || isPulsing ? "text-[#E5B36A]" : "text-zinc-500 dark:text-zinc-400"}`} />
-                        <span className="text-[11px] font-semibold truncate text-zinc-900 dark:text-zinc-100">
-                          {n.label}
-                        </span>
+                        <Icon className={`w-3.5 h-3.5 shrink-0 ${isSelected || isPulsing ? "text-[#D97A4A]" : "text-[#5A5650]"}`} />
+                        <span className="text-[11px] font-semibold truncate text-[#141414]">{n.label}</span>
                       </div>
-                      <span className="font-mono text-[9px] px-1 py-0.5 rounded bg-paper-200 dark:bg-obsidian-800 text-zinc-600 dark:text-zinc-300 shrink-0">
+                      <span className="font-mono text-[9px] px-1.5 py-0.5 rounded-full bg-[#FAF9F6] text-[#5A5650] shrink-0">
                         {totalMs.toFixed(1)}ms
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-[9.5px] text-zinc-500 dark:text-zinc-400 truncate">{n.sublabel}</span>
-                      {steps.length > 0 && (
-                        <CheckCircle2 className="w-3 h-3 text-[#E5B36A] shrink-0" />
-                      )}
+                      <span className="text-[9.5px] text-[#5A5650] truncate">{n.sublabel}</span>
+                      {steps.length > 0 && <CheckCircle2 className="w-3 h-3 text-[#3D6B5E] shrink-0" />}
                     </div>
                   </div>
                 </foreignObject>
@@ -284,34 +249,30 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
         </svg>
       </div>
 
-      {/* Selected Node Tool-Calling Telemetry Drawer */}
-      <div className="border-t border-white/[0.1] bg-paper-50/80 dark:bg-obsidian-950/60 px-4 py-3">
-        <div className="flex items-center justify-between mb-2">
+      <div className="border-t border-[#141414]/8 bg-white/55 px-5 py-4">
+        <div className="flex items-center justify-between mb-2.5">
           <div className="flex items-center gap-2">
-            <Terminal className="w-3.5 h-3.5 text-[#E5B36A]" />
-            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
+            <Terminal className="w-3.5 h-3.5 text-[#D97A4A]" />
+            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#141414]">
               Node Inspector: {nodeMap[selectedNodeId]?.label}
             </span>
           </div>
-          <span className="font-mono text-[11px] text-zinc-500">Click any node above to inspect tool payloads</span>
+          <span className="font-mono text-[11px] text-[#5A5650]">Click any node to inspect tool payloads</span>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {selectedSteps.map((st) => (
-            <div
-              key={st.step_id}
-              className="rounded-lg border border-white/[0.1] bg-[#111319] p-2.5 text-xs"
-            >
+            <div key={st.step_id} className="rounded-2xl bg-white/85 p-3.5 text-xs shadow-sm">
               <div className="flex items-center justify-between gap-2 mb-1">
-                <span className="font-mono font-semibold text-[#F0C98D]">
-                  {st.step_id} • {st.tool_name}()
+                <span className="font-mono font-semibold text-[#D97A4A]">
+                  {st.step_id} · {st.tool_name}()
                 </span>
-                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-paper-200 dark:bg-obsidian-800 text-zinc-600 dark:text-zinc-300">
-                  {st.phase} • {st.duration_ms}ms
+                <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-[#FAF9F6] text-[#5A5650]">
+                  {st.phase} · {st.duration_ms}ms
                 </span>
               </div>
-              <p className="text-zinc-700 dark:text-zinc-300 mb-1.5">{st.summary}</p>
+              <p className="text-[#141414]/85 mb-2">{st.summary}</p>
               {(Object.keys(st.inputs).length > 0 || Object.keys(st.outputs).length > 0) && (
-                <pre className="font-mono text-[10px] bg-paper-100 dark:bg-obsidian-950 p-2 rounded border border-white/[0.06] overflow-x-auto text-zinc-600 dark:text-zinc-400">
+                <pre className="font-mono text-[10px] bg-[#FAF9F6] p-2.5 rounded-xl overflow-x-auto text-[#5A5650]">
                   {JSON.stringify({ inputs: st.inputs, outputs: st.outputs }, null, 0)}
                 </pre>
               )}

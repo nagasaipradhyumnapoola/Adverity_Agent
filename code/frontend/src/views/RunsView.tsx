@@ -49,24 +49,26 @@ export const RunsView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-5">
-      <div className="rounded-xl border border-white/[0.1] bg-[#111319] p-5 flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-6">
+      <div className="glass-frosted rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-editorial text-lg font-bold">Execution Control Centre &amp; Independent Evaluator</h2>
-          <p className="text-xs text-zinc-500">
-            Execute real batch runs with SSE streaming, independent verification, and CSV export.
+          <h2 className="font-editorial text-3xl font-semibold text-[#141414]">
+            Execution Control Centre &amp; Independent Evaluator
+          </h2>
+          <p className="text-xs sm:text-sm text-[#5A5650]">
+            Execute batch runs with Server-Sent Events progress, independent verification, and CSV export.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => startRun("sample", false)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/[0.1] hover:border-[#E5B36A] text-xs font-medium"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/80 hover:bg-white text-[#141414] text-xs font-medium transition"
           >
-            <Play className="w-3.5 h-3.5 text-[#E5B36A]" /> Run All 37 Samples
+            <Play className="w-3.5 h-3.5 text-[#D97A4A]" /> Run All 37 Samples
           </button>
           <button
             onClick={() => startRun("scored", false)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-zinc-900 text-white dark:bg-[#E5B36A] dark:text-[#090A0D] text-xs font-medium"
+            className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#141414] text-[#FAF9F6] hover:bg-[#D97A4A] text-xs font-medium transition"
           >
             <Play className="w-3.5 h-3.5" /> Run All 500 Scored
           </button>
@@ -74,20 +76,20 @@ export const RunsView: React.FC = () => {
       </div>
 
       {activeRun && (
-        <div className="rounded-xl border border-[#E5B36A]/35 bg-[#111319] p-4 space-y-3">
+        <div className="glass-blur-peach rounded-3xl p-5 space-y-3">
           <div className="flex items-center justify-between text-xs font-mono">
             <span>
-              Run <strong>{String(activeRun.run_id)}</strong> • Status:{" "}
-              <strong className="uppercase text-[#E5B36A]">{String(activeRun.status)}</strong>
+              Run <strong>{String(activeRun.run_id)}</strong> · Status:{" "}
+              <strong className="uppercase text-[#D97A4A]">{String(activeRun.status)}</strong>
             </span>
             <span>
-              {String(activeRun.completed)} / {String(activeRun.total)} • PASS={String(activeRun.passed)} • FAIL=
+              {String(activeRun.completed)} / {String(activeRun.total)} · PASS={String(activeRun.passed)} · FAIL=
               {String(activeRun.failed)}
             </span>
           </div>
-          <div className="w-full h-2 rounded-full bg-paper-200 dark:bg-obsidian-800 overflow-hidden">
+          <div className="w-full h-2 rounded-full bg-white/60 overflow-hidden">
             <div
-              className="h-full bg-[#E5B36A] transition-all"
+              className="h-full bg-[#D97A4A] transition-all"
               style={{
                 width: `${Math.round(
                   (Number(activeRun.completed || 0) / Math.max(1, Number(activeRun.total || 1))) * 100
@@ -99,7 +101,7 @@ export const RunsView: React.FC = () => {
             {activeRun.status === "running" && (
               <button
                 onClick={() => api.cancelRun(String(activeRun.run_id))}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-red-500/40 text-red-600 text-xs"
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#C94A38]/15 text-[#C94A38] text-xs font-medium"
               >
                 <Square className="w-3 h-3" /> Cancel
               </button>
@@ -108,13 +110,13 @@ export const RunsView: React.FC = () => {
               <>
                 <button
                   onClick={() => api.evaluateRun(String(activeRun.run_id)).then(refresh)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-white/[0.1] text-xs"
+                  className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-white/80 text-[#141414] text-xs font-medium"
                 >
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#E5B36A]" /> Re-run Evaluator
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#3D6B5E]" /> Re-run Evaluator
                 </button>
                 <a
                   href={`/api/runs/${String(activeRun.run_id)}/export`}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-white/[0.1] text-xs"
+                  className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#141414] text-[#FAF9F6] text-xs font-medium"
                 >
                   <Download className="w-3.5 h-3.5" /> Export CSV
                 </a>
@@ -124,11 +126,12 @@ export const RunsView: React.FC = () => {
         </div>
       )}
 
-      {/* Usage Accounting & Run History */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 rounded-xl border border-white/[0.1] bg-[#111319] p-4">
-          <h3 className="font-editorial text-sm font-bold mb-3">Run History ({runs.length})</h3>
-          <div className="space-y-2 max-h-80 overflow-y-auto">
+        <div className="lg:col-span-7 glass-frosted rounded-3xl p-5">
+          <h3 className="font-editorial text-2xl font-semibold mb-3 text-[#141414]">
+            Run History ({runs.length})
+          </h3>
+          <div className="space-y-2.5 max-h-80 overflow-y-auto">
             {runs.map((r) => (
               <div
                 key={String(r.run_id)}
@@ -136,28 +139,30 @@ export const RunsView: React.FC = () => {
                   setActiveRunId(String(r.run_id));
                   api.getRun(String(r.run_id)).then(setActiveRun);
                 }}
-                className="rounded-lg border border-white/[0.06] p-3 text-xs flex items-center justify-between cursor-pointer hover:border-[#E5B36A]"
+                className="rounded-2xl bg-white/75 hover:bg-white p-3.5 text-xs flex items-center justify-between cursor-pointer transition"
               >
                 <div>
-                  <div className="font-mono font-bold">{String(r.run_id)}</div>
-                  <div className="font-mono text-[11px] text-zinc-500">
-                    split={String(r.split)} • {String(r.completed)}/{String(r.total)} • {String(r.elapsed_s)}s
+                  <div className="font-mono font-semibold text-[#141414]">{String(r.run_id)}</div>
+                  <div className="font-mono text-[11px] text-[#5A5650]">
+                    split={String(r.split)} · {String(r.completed)}/{String(r.total)} · {String(r.elapsed_s)}s
                   </div>
                 </div>
-                <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-[#E5B36A]/15 text-[#F0C98D]">
+                <span className="font-mono text-[11px] px-3 py-1 rounded-full bg-[#3D6B5E]/12 text-[#3D6B5E] font-semibold">
                   PASS {String(r.passed)}/{String(r.total)}
                 </span>
               </div>
             ))}
             {runs.length === 0 && (
-              <p className="text-xs text-zinc-500">No UI-launched runs yet. Click a run button above to start.</p>
+              <p className="text-xs text-[#5A5650]">No UI-launched runs yet. Click a run button above to start.</p>
             )}
           </div>
         </div>
 
-        <div className="lg:col-span-5 rounded-xl border border-white/[0.1] bg-[#111319] p-4 space-y-2">
-          <h3 className="font-editorial text-sm font-bold">Measured Inference &amp; Engine Usage</h3>
-          <pre className="font-mono text-[11px] bg-[#151821] p-3 rounded border border-white/[0.06] overflow-auto max-h-80">
+        <div className="lg:col-span-5 glass-frosted rounded-3xl p-5 space-y-3">
+          <h3 className="font-editorial text-2xl font-semibold text-[#141414]">
+            Measured Inference &amp; Engine Usage
+          </h3>
+          <pre className="font-mono text-[11px] bg-white/75 p-4 rounded-2xl overflow-auto max-h-80 text-[#141414]">
             {usage ? JSON.stringify(usage, null, 2) : "Loading..."}
           </pre>
         </div>
