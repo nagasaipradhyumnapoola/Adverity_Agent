@@ -65,10 +65,10 @@ class DeliveryRecord(BaseModel):
     scope_id: str
     ad_id: str
     delivery_date: str
-    impressions: int
-    clicks: int
-    interactions: int
-    video_starts: int
+    impressions: int | None = 0
+    clicks: int | None = 0
+    interactions: int | None = None
+    video_starts: int | None = None
     spend_usd: float
 
 
@@ -152,6 +152,7 @@ class BusinessIntent(BaseModel):
     test_budget_per_arm_usd: float | None = None
     test_setup_fee_usd: float | None = None
     test_question_text: str | None = None
+    ad_contributions_usd: dict[str, float] = Field(default_factory=dict)
     extracted_clauses: list[dict[str, str]] = Field(default_factory=list)
 
 
