@@ -32,15 +32,15 @@ export const ExperimentsView: React.FC<Props> = ({ plan }) => {
     <div className="space-y-5">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Completed Comparisons */}
-        <div className="rounded-xl border border-paper-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-950 p-5 space-y-3">
+        <div className="rounded-xl border border-white/[0.1] bg-[#111319] p-5 space-y-3">
           <h2 className="font-editorial text-base font-bold">Completed A/B Comparisons ({completed.length})</h2>
           {completed.length === 0 ? (
             <p className="text-xs text-zinc-500">No completed A/B comparisons linked to {plan.case_id} at cutoff.</p>
           ) : (
             completed.map((c, i) => (
-              <div key={i} className="rounded-lg border border-paper-200 dark:border-obsidian-800 p-3.5 space-y-2 text-xs">
+              <div key={i} className="rounded-lg border border-white/[0.06] p-3.5 space-y-2 text-xs">
                 <div className="flex items-center justify-between font-mono">
-                  <span className="font-bold text-emerald-700 dark:text-emerald-400">{String(c.comparison_id)}</span>
+                  <span className="font-bold text-[#E5B36A]">{String(c.comparison_id)}</span>
                   <span className="text-zinc-500">Arms: {(c.arms as string[])?.join(" vs ")}</span>
                 </div>
                 <div>
@@ -51,7 +51,7 @@ export const ExperimentsView: React.FC<Props> = ({ plan }) => {
                   <span className="font-mono text-[10.5px] uppercase text-zinc-500">Held Fixed: </span>
                   <span>{(c.held_fixed as string[])?.join("; ")}</span>
                 </div>
-                <div className="rounded bg-paper-50 dark:bg-obsidian-900 p-2.5 border border-paper-200 dark:border-obsidian-800 font-medium">
+                <div className="rounded bg-[#151821] p-2.5 border border-white/[0.06] font-medium">
                   {String(c.finding)}
                 </div>
               </div>
@@ -61,13 +61,13 @@ export const ExperimentsView: React.FC<Props> = ({ plan }) => {
 
         {/* Proposed Experiments + Feasibility Lab */}
         <div className="space-y-4">
-          <div className="rounded-xl border border-paper-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-950 p-5 space-y-3">
+          <div className="rounded-xl border border-white/[0.1] bg-[#111319] p-5 space-y-3">
             <h2 className="font-editorial text-base font-bold">Proposed Experiments ({proposed.length})</h2>
             {proposed.length === 0 ? (
               <p className="text-xs text-zinc-500">No follow-up A/B test proposed in {plan.case_id}.</p>
             ) : (
               proposed.map((p, i) => (
-                <div key={i} className="rounded-lg border border-paper-200 dark:border-obsidian-800 p-3.5 space-y-2 text-xs">
+                <div key={i} className="rounded-lg border border-white/[0.06] p-3.5 space-y-2 text-xs">
                   <div className="font-mono font-bold">Arms: {(p.arms as string[])?.join(" vs ")}</div>
                   <div>Decision Rule: {String(p.decision_rule)}</div>
                   {p.estimated_cost_usd !== undefined && (
@@ -80,7 +80,7 @@ export const ExperimentsView: React.FC<Props> = ({ plan }) => {
                       </span>
                       <span
                         className={`px-2 py-0.5 rounded font-bold ${
-                          p.fits_budget ? "bg-emerald-500/15 text-emerald-700" : "bg-red-500/15 text-red-700"
+                          p.fits_budget ? "bg-[#E5B36A]/15 text-emerald-700" : "bg-red-500/15 text-red-700"
                         }`}
                       >
                         fits_budget={String(p.fits_budget)}
@@ -88,7 +88,7 @@ export const ExperimentsView: React.FC<Props> = ({ plan }) => {
                       {p.fits_deadline !== undefined && (
                         <span
                           className={`px-2 py-0.5 rounded font-bold ${
-                            p.fits_deadline ? "bg-emerald-500/15 text-emerald-700" : "bg-red-500/15 text-red-700"
+                            p.fits_deadline ? "bg-[#E5B36A]/15 text-emerald-700" : "bg-red-500/15 text-red-700"
                           }`}
                         >
                           fits_deadline={String(p.fits_deadline)} ({String(p.result_date)})
@@ -101,7 +101,7 @@ export const ExperimentsView: React.FC<Props> = ({ plan }) => {
             )}
           </div>
 
-          <div className="rounded-xl border border-paper-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-950 p-5 space-y-3">
+          <div className="rounded-xl border border-white/[0.1] bg-[#111319] p-5 space-y-3">
             <h3 className="font-editorial text-sm font-bold flex items-center gap-2">
               <FlaskConical className="w-4 h-4 text-blue-600" />
               Interactive Test Cost &amp; Feasibility Calculator
@@ -113,7 +113,7 @@ export const ExperimentsView: React.FC<Props> = ({ plan }) => {
                   type="number"
                   value={armBudget}
                   onChange={(e) => setArmBudget(Number(e.target.value))}
-                  className="w-full px-2.5 py-1.5 rounded border border-paper-300 dark:border-obsidian-700 bg-paper-50 dark:bg-obsidian-900 font-mono"
+                  className="w-full px-2.5 py-1.5 rounded border border-white/[0.1] bg-[#151821] font-mono"
                 />
               </label>
               <label className="space-y-1">
@@ -122,7 +122,7 @@ export const ExperimentsView: React.FC<Props> = ({ plan }) => {
                   type="number"
                   value={setupFee}
                   onChange={(e) => setSetupFee(Number(e.target.value))}
-                  className="w-full px-2.5 py-1.5 rounded border border-paper-300 dark:border-obsidian-700 bg-paper-50 dark:bg-obsidian-900 font-mono"
+                  className="w-full px-2.5 py-1.5 rounded border border-white/[0.1] bg-[#151821] font-mono"
                 />
               </label>
               <label className="space-y-1">
@@ -131,18 +131,18 @@ export const ExperimentsView: React.FC<Props> = ({ plan }) => {
                   type="date"
                   value={deadline}
                   onChange={(e) => setDeadline(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded border border-paper-300 dark:border-obsidian-700 bg-paper-50 dark:bg-obsidian-900 font-mono"
+                  className="w-full px-2.5 py-1.5 rounded border border-white/[0.1] bg-[#151821] font-mono"
                 />
               </label>
             </div>
             <button
               onClick={runDesign}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 text-white dark:bg-emerald-500 dark:text-obsidian-950 text-xs font-medium"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 text-white dark:bg-[#E5B36A] dark:text-[#090A0D] text-xs font-medium"
             >
               <Play className="w-3 h-3" /> Check Test Feasibility
             </button>
             {designed && (
-              <pre className="font-mono text-[11px] bg-paper-50 dark:bg-obsidian-900 p-3 rounded border border-paper-200 dark:border-obsidian-800 overflow-x-auto">
+              <pre className="font-mono text-[11px] bg-[#151821] p-3 rounded border border-white/[0.06] overflow-x-auto">
                 {JSON.stringify(designed, null, 2)}
               </pre>
             )}

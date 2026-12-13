@@ -50,7 +50,7 @@ export const RunsView: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="rounded-xl border border-paper-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-950 p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-xl border border-white/[0.1] bg-[#111319] p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="font-editorial text-lg font-bold">Execution Control Centre &amp; Independent Evaluator</h2>
           <p className="text-xs text-zinc-500">
@@ -60,13 +60,13 @@ export const RunsView: React.FC = () => {
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => startRun("sample", false)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-paper-300 dark:border-obsidian-700 hover:border-emerald-500 text-xs font-medium"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/[0.1] hover:border-[#E5B36A] text-xs font-medium"
           >
-            <Play className="w-3.5 h-3.5 text-emerald-600" /> Run All 37 Samples
+            <Play className="w-3.5 h-3.5 text-[#E5B36A]" /> Run All 37 Samples
           </button>
           <button
             onClick={() => startRun("scored", false)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-zinc-900 text-white dark:bg-emerald-500 dark:text-obsidian-950 text-xs font-medium"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-zinc-900 text-white dark:bg-[#E5B36A] dark:text-[#090A0D] text-xs font-medium"
           >
             <Play className="w-3.5 h-3.5" /> Run All 500 Scored
           </button>
@@ -74,11 +74,11 @@ export const RunsView: React.FC = () => {
       </div>
 
       {activeRun && (
-        <div className="rounded-xl border border-emerald-500/30 bg-white dark:bg-obsidian-950 p-4 space-y-3">
+        <div className="rounded-xl border border-[#E5B36A]/35 bg-[#111319] p-4 space-y-3">
           <div className="flex items-center justify-between text-xs font-mono">
             <span>
               Run <strong>{String(activeRun.run_id)}</strong> • Status:{" "}
-              <strong className="uppercase text-emerald-600">{String(activeRun.status)}</strong>
+              <strong className="uppercase text-[#E5B36A]">{String(activeRun.status)}</strong>
             </span>
             <span>
               {String(activeRun.completed)} / {String(activeRun.total)} • PASS={String(activeRun.passed)} • FAIL=
@@ -87,7 +87,7 @@ export const RunsView: React.FC = () => {
           </div>
           <div className="w-full h-2 rounded-full bg-paper-200 dark:bg-obsidian-800 overflow-hidden">
             <div
-              className="h-full bg-emerald-500 transition-all"
+              className="h-full bg-[#E5B36A] transition-all"
               style={{
                 width: `${Math.round(
                   (Number(activeRun.completed || 0) / Math.max(1, Number(activeRun.total || 1))) * 100
@@ -108,13 +108,13 @@ export const RunsView: React.FC = () => {
               <>
                 <button
                   onClick={() => api.evaluateRun(String(activeRun.run_id)).then(refresh)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-paper-300 dark:border-obsidian-700 text-xs"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-white/[0.1] text-xs"
                 >
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Re-run Evaluator
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#E5B36A]" /> Re-run Evaluator
                 </button>
                 <a
                   href={`/api/runs/${String(activeRun.run_id)}/export`}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-paper-300 dark:border-obsidian-700 text-xs"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-white/[0.1] text-xs"
                 >
                   <Download className="w-3.5 h-3.5" /> Export CSV
                 </a>
@@ -126,7 +126,7 @@ export const RunsView: React.FC = () => {
 
       {/* Usage Accounting & Run History */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 rounded-xl border border-paper-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-950 p-4">
+        <div className="lg:col-span-7 rounded-xl border border-white/[0.1] bg-[#111319] p-4">
           <h3 className="font-editorial text-sm font-bold mb-3">Run History ({runs.length})</h3>
           <div className="space-y-2 max-h-80 overflow-y-auto">
             {runs.map((r) => (
@@ -136,7 +136,7 @@ export const RunsView: React.FC = () => {
                   setActiveRunId(String(r.run_id));
                   api.getRun(String(r.run_id)).then(setActiveRun);
                 }}
-                className="rounded-lg border border-paper-200 dark:border-obsidian-800 p-3 text-xs flex items-center justify-between cursor-pointer hover:border-emerald-500"
+                className="rounded-lg border border-white/[0.06] p-3 text-xs flex items-center justify-between cursor-pointer hover:border-[#E5B36A]"
               >
                 <div>
                   <div className="font-mono font-bold">{String(r.run_id)}</div>
@@ -144,7 +144,7 @@ export const RunsView: React.FC = () => {
                     split={String(r.split)} • {String(r.completed)}/{String(r.total)} • {String(r.elapsed_s)}s
                   </div>
                 </div>
-                <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-[#E5B36A]/15 text-[#F0C98D]">
                   PASS {String(r.passed)}/{String(r.total)}
                 </span>
               </div>
@@ -155,9 +155,9 @@ export const RunsView: React.FC = () => {
           </div>
         </div>
 
-        <div className="lg:col-span-5 rounded-xl border border-paper-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-950 p-4 space-y-2">
+        <div className="lg:col-span-5 rounded-xl border border-white/[0.1] bg-[#111319] p-4 space-y-2">
           <h3 className="font-editorial text-sm font-bold">Measured Inference &amp; Engine Usage</h3>
-          <pre className="font-mono text-[11px] bg-paper-50 dark:bg-obsidian-900 p-3 rounded border border-paper-200 dark:border-obsidian-800 overflow-auto max-h-80">
+          <pre className="font-mono text-[11px] bg-[#151821] p-3 rounded border border-white/[0.06] overflow-auto max-h-80">
             {usage ? JSON.stringify(usage, null, 2) : "Loading..."}
           </pre>
         </div>

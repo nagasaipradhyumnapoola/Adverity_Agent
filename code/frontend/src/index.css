@@ -4,21 +4,13 @@
 
 @layer base {
   body {
-    @apply bg-paper-100 text-zinc-900 font-sans selection:bg-emerald-500/20 selection:text-emerald-900;
-  }
-  .dark body {
-    @apply bg-obsidian-950 text-zinc-100 selection:bg-emerald-500/25 selection:text-emerald-200;
+    @apply bg-[#090A0D] text-zinc-100 font-sans selection:bg-[#E5B36A]/25 selection:text-[#F0C98D];
   }
 }
 
 .paper-grain {
-  background-image: radial-gradient(rgba(20, 21, 24, 0.038) 1px, transparent 0);
-  background-size: 16px 16px;
-}
-
-.dark .paper-grain {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 0);
-  background-size: 16px 16px;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+  background-size: 18px 18px;
 }
 
 @keyframes flowPulse {
@@ -35,16 +27,7 @@
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-7px);
-  }
-}
-
-@keyframes floatSlowAlt {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(6px);
+    transform: translateY(-6px);
   }
 }
 
@@ -57,10 +40,6 @@
   animation: floatSlow 5.5s ease-in-out infinite;
 }
 
-.animate-float-alt {
-  animation: floatSlowAlt 6.4s ease-in-out infinite;
-}
-
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -69,9 +48,9 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(120, 120, 128, 0.28);
+  background: rgba(160, 165, 180, 0.2);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(120, 120, 128, 0.45);
+  background: rgba(160, 165, 180, 0.35);
 }

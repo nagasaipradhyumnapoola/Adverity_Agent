@@ -42,7 +42,7 @@ export const EvidenceView: React.FC<Props> = ({ plan, activeSourceId, onSelectSo
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <div className="lg:col-span-6 rounded-xl border border-paper-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-950 p-4 space-y-3">
+      <div className="lg:col-span-6 rounded-xl border border-white/[0.1] bg-[#111319] p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-editorial text-base font-bold">Evidence Centre ({refs.length})</h2>
           <div className="relative w-56">
@@ -51,7 +51,7 @@ export const EvidenceView: React.FC<Props> = ({ plan, activeSourceId, onSelectSo
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
               placeholder="Filter source_id..."
-              className="w-full pl-8 pr-2.5 py-1 text-xs rounded-lg border border-paper-300 dark:border-obsidian-700 bg-paper-50 dark:bg-obsidian-900"
+              className="w-full pl-8 pr-2.5 py-1 text-xs rounded-lg border border-white/[0.1] bg-[#151821]"
             />
           </div>
         </div>
@@ -62,18 +62,18 @@ export const EvidenceView: React.FC<Props> = ({ plan, activeSourceId, onSelectSo
               onClick={() => handleLookup(r.source_id)}
               className={`w-full text-left rounded-lg border p-2.5 text-xs transition ${
                 lookupId === r.source_id
-                  ? "border-emerald-500 bg-emerald-500/8"
-                  : "border-paper-200 dark:border-obsidian-800 hover:border-zinc-400"
+                  ? "border-[#E5B36A] bg-[#E5B36A]/10"
+                  : "border-white/[0.06] hover:border-zinc-400"
               }`}
             >
-              <div className="font-mono font-bold text-emerald-700 dark:text-emerald-400">{r.source_id}</div>
+              <div className="font-mono font-bold text-[#E5B36A]">{r.source_id}</div>
               <div className="text-zinc-600 dark:text-zinc-300 mt-0.5">{r.detail}</div>
             </button>
           ))}
         </div>
       </div>
 
-      <div className="lg:col-span-6 rounded-xl border border-paper-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-950 p-5 space-y-3">
+      <div className="lg:col-span-6 rounded-xl border border-white/[0.1] bg-[#111319] p-5 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-editorial text-base font-bold flex items-center gap-2">
             <Database className="w-4 h-4 text-blue-600" />
@@ -90,15 +90,15 @@ export const EvidenceView: React.FC<Props> = ({ plan, activeSourceId, onSelectSo
               value={lookupId}
               onChange={(e) => setLookupId(e.target.value)}
               placeholder="e.g. outcome-report_02"
-              className="px-2.5 py-1 text-xs font-mono rounded border border-paper-300 dark:border-obsidian-700 bg-paper-50 dark:bg-obsidian-900"
+              className="px-2.5 py-1 text-xs font-mono rounded border border-white/[0.1] bg-[#151821]"
             />
-            <button className="px-2.5 py-1 rounded bg-zinc-900 text-white dark:bg-emerald-500 dark:text-obsidian-950 text-xs font-medium">
+            <button className="px-2.5 py-1 rounded bg-zinc-900 text-white dark:bg-[#E5B36A] dark:text-[#090A0D] text-xs font-medium">
               Inspect
             </button>
           </form>
         </div>
 
-        <pre className="font-mono text-xs bg-paper-50 dark:bg-obsidian-900 p-4 rounded-lg border border-paper-200 dark:border-obsidian-800 overflow-auto max-h-[600px]">
+        <pre className="font-mono text-xs bg-[#151821] p-4 rounded-lg border border-white/[0.06] overflow-auto max-h-[600px]">
           {record ? JSON.stringify(record, null, 2) : "Select any evidence citation to view raw record."}
         </pre>
       </div>

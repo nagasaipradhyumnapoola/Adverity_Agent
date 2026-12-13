@@ -114,16 +114,16 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
   const nodeMap = Object.fromEntries(NODES.map((n) => [n.id, n]));
 
   return (
-    <div className="rounded-xl border border-paper-300 dark:border-obsidian-700 bg-white/90 dark:bg-obsidian-900/95 overflow-hidden">
+    <div className="rounded-xl border border-white/[0.1] bg-white/90 dark:bg-obsidian-900/95 overflow-hidden">
       {/* Header bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-paper-300 dark:border-obsidian-700 bg-paper-50 dark:bg-obsidian-850">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-white/[0.1] bg-paper-50 dark:bg-obsidian-850">
         <div className="flex items-center gap-2.5">
-          <span className="inline-flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="inline-flex h-2 w-2 rounded-full bg-[#E5B36A] animate-pulse" />
           <h3 className="font-editorial text-sm font-bold tracking-tight">
             Autonomous Decision Architecture &amp; Tool-Calling Graph
           </h3>
           {caseId && (
-            <span className="font-mono text-[11px] px-2 py-0.5 rounded border border-paper-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 text-zinc-600 dark:text-zinc-300">
+            <span className="font-mono text-[11px] px-2 py-0.5 rounded border border-white/[0.1] bg-[#111319] text-zinc-600 dark:text-zinc-300">
               {caseId}
             </span>
           )}
@@ -131,7 +131,7 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
             <span
               className={`font-mono text-[11px] px-2 py-0.5 rounded font-semibold ${
                 verdict === "PASS"
-                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"
+                  ? "bg-[#E5B36A]/15 text-[#F0C98D] border border-[#E5B36A]/35"
                   : "bg-red-500/15 text-red-700 dark:text-red-300 border border-red-500/30"
               }`}
             >
@@ -145,7 +145,7 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
           </span>
           <button
             onClick={startReplay}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-white dark:bg-emerald-500 dark:text-obsidian-950 hover:opacity-90 transition"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-white dark:bg-[#E5B36A] dark:text-[#090A0D] hover:opacity-90 transition"
           >
             <Play className="w-3 h-3" />
             {isPlaying ? "Replaying..." : "Replay Execution"}
@@ -156,7 +156,7 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
                 setIsPlaying(false);
                 setReplayIndex(-1);
               }}
-              className="p-1.5 rounded-lg border border-paper-300 dark:border-obsidian-700 hover:bg-paper-200 dark:hover:bg-obsidian-800"
+              className="p-1.5 rounded-lg border border-white/[0.1] hover:bg-paper-200 dark:hover:bg-obsidian-800"
               title="Reset replay"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -173,7 +173,7 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
               <path d="M 0 1 L 10 5 L 0 9 z" className="fill-zinc-400 dark:fill-zinc-500" />
             </marker>
             <marker id="arrowActive" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" className="fill-emerald-500" />
+              <path d="M 0 1 L 10 5 L 0 9 z" className="fill-[#E5B36A]" />
             </marker>
           </defs>
 
@@ -219,7 +219,7 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
                 fill="none"
                 className={`${
                   isActive
-                    ? "stroke-emerald-500 animate-flow-dash"
+                    ? "stroke-[#E5B36A] animate-flow-dash"
                     : "stroke-zinc-300 dark:stroke-zinc-700"
                 }`}
                 strokeWidth={isActive ? 2.2 : 1.5}
@@ -250,7 +250,7 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
                   rx={10}
                   className={`transition-all ${
                     isSelected || isPulsing
-                      ? "fill-emerald-500/10 dark:fill-emerald-500/15 stroke-emerald-500"
+                      ? "fill-[#E5B36A]/10 dark:fill-[#E5B36A]/15 stroke-[#E5B36A]"
                       : hasFail
                       ? "fill-red-500/10 stroke-red-500"
                       : "fill-white dark:fill-obsidian-850 stroke-paper-300 dark:stroke-obsidian-700 group-hover:stroke-zinc-500"
@@ -261,7 +261,7 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
                   <div className="flex flex-col justify-between h-full">
                     <div className="flex items-center justify-between gap-1">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <Icon className={`w-3.5 h-3.5 shrink-0 ${isSelected || isPulsing ? "text-emerald-600 dark:text-emerald-400" : "text-zinc-500 dark:text-zinc-400"}`} />
+                        <Icon className={`w-3.5 h-3.5 shrink-0 ${isSelected || isPulsing ? "text-[#E5B36A]" : "text-zinc-500 dark:text-zinc-400"}`} />
                         <span className="text-[11px] font-semibold truncate text-zinc-900 dark:text-zinc-100">
                           {n.label}
                         </span>
@@ -273,7 +273,7 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
                     <div className="flex items-center justify-between gap-1">
                       <span className="text-[9.5px] text-zinc-500 dark:text-zinc-400 truncate">{n.sublabel}</span>
                       {steps.length > 0 && (
-                        <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0" />
+                        <CheckCircle2 className="w-3 h-3 text-[#E5B36A] shrink-0" />
                       )}
                     </div>
                   </div>
@@ -285,10 +285,10 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
       </div>
 
       {/* Selected Node Tool-Calling Telemetry Drawer */}
-      <div className="border-t border-paper-300 dark:border-obsidian-700 bg-paper-50/80 dark:bg-obsidian-950/60 px-4 py-3">
+      <div className="border-t border-white/[0.1] bg-paper-50/80 dark:bg-obsidian-950/60 px-4 py-3">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
-            <Terminal className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+            <Terminal className="w-3.5 h-3.5 text-[#E5B36A]" />
             <span className="font-mono text-xs font-semibold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
               Node Inspector: {nodeMap[selectedNodeId]?.label}
             </span>
@@ -299,10 +299,10 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
           {selectedSteps.map((st) => (
             <div
               key={st.step_id}
-              className="rounded-lg border border-paper-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-900 p-2.5 text-xs"
+              className="rounded-lg border border-white/[0.1] bg-[#111319] p-2.5 text-xs"
             >
               <div className="flex items-center justify-between gap-2 mb-1">
-                <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-300">
+                <span className="font-mono font-semibold text-[#F0C98D]">
                   {st.step_id} • {st.tool_name}()
                 </span>
                 <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-paper-200 dark:bg-obsidian-800 text-zinc-600 dark:text-zinc-300">
@@ -311,7 +311,7 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
               </div>
               <p className="text-zinc-700 dark:text-zinc-300 mb-1.5">{st.summary}</p>
               {(Object.keys(st.inputs).length > 0 || Object.keys(st.outputs).length > 0) && (
-                <pre className="font-mono text-[10px] bg-paper-100 dark:bg-obsidian-950 p-2 rounded border border-paper-200 dark:border-obsidian-800 overflow-x-auto text-zinc-600 dark:text-zinc-400">
+                <pre className="font-mono text-[10px] bg-paper-100 dark:bg-obsidian-950 p-2 rounded border border-white/[0.06] overflow-x-auto text-zinc-600 dark:text-zinc-400">
                   {JSON.stringify({ inputs: st.inputs, outputs: st.outputs }, null, 0)}
                 </pre>
               )}

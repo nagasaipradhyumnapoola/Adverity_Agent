@@ -3,26 +3,18 @@ import { api } from "./api";
 import { Shell } from "./components/Shell";
 import { CampaignSummary, CaseSummary, DecisionPlan, NavSection } from "./types";
 import { BackendView } from "./views/BackendView";
-import { EvidenceView } from "./views/EvidenceView";
-import { IntelligenceView } from "./views/IntelligenceView";
 import { LandingView } from "./views/LandingView";
 import { RunsView } from "./views/RunsView";
 import { WorkspaceView } from "./views/WorkspaceView";
 
 export function App() {
   const [section, setSection] = useState<NavSection>("overview");
-  const [dark, setDark] = useState<boolean>(false);
   const [datasetStatus, setDatasetStatus] = useState<Record<string, unknown> | null>(null);
   const [campaigns, setCampaigns] = useState<CampaignSummary[]>([]);
   const [cases, setCases] = useState<CaseSummary[]>([]);
   const [selectedCaseId, setSelectedCaseId] = useState<string>("case_01");
   const [activePlan, setActivePlan] = useState<DecisionPlan | null>(null);
   const [loadingPlan, setLoadingPlan] = useState<boolean>(false);
-  const [activeSourceId, setActiveSourceId] = useState<string | null>(null);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", dark);
-  }, [dark]);
 
   useEffect(() => {
     api.datasetStatus().then(setDatasetStatus).catch(() => {});
@@ -40,26 +32,10 @@ export function App() {
       .finally(() => setLoadingPlan(false));
   }, [selectedCaseId]);
 
-  const openEvidence = (sourceId: string) => {
-    setActiveSourceId(sourceId);
-    setSection("evidence");
-  };
-
   return (
-    <Shell
-      activeSection={section}
-      onSelectSection={setSection}
-      dark={dark}
-      onToggleDark={() => setDark((d) => !d)}
-      selectedCaseId={selectedCaseId}
-    >
+    <Shell activeSection={section} onSelectSection={setSection}>
       {section === "overview" && (
-        <LandingView
-          datasetStatus={datasetStatus}
-          activePlan={activePlan}
-          onNavigate={setSection}
-          onSelectCase={setSelectedCaseId}
-        />
+        <LandingView datasetStatus={datasetStatus} onNavigate={setSection} />
       )}
       {section === "workspace" && (
         <WorkspaceView
@@ -69,28 +45,9 @@ export function App() {
           onSelectCase={setSelectedCaseId}
           plan={activePlan}
           loading={loadingPlan}
-          onOpenEvidence={openEvidence}
         />
       )}
       {section === "backend" && <BackendView activePlan={activePlan} />}
-      {section === "intelligence" && (
-        <IntelligenceView
-          campaigns={campaigns}
-          selectedCaseId={selectedCaseId}
-          plan={activePlan}
-          onSelectCase={(cid) => {
-            setSelectedCaseId(cid);
-            setSection("workspace");
-          }}
-        />
-      )}
-      {section === "evidence" && (
-        <EvidenceView
-          plan={activePlan}
-          activeSourceId={activeSourceId}
-          onSelectSourceId={setActiveSourceId}
-        />
-      )}
       {section === "runs" && <RunsView />}
     </Shell>
   );

@@ -51,7 +51,7 @@ export const CreativeView: React.FC<Props> = ({ plan }) => {
   return (
     <div className="space-y-5">
       {/* Variant Selector Strip */}
-      <div className="rounded-xl border border-paper-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-950 p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-xl border border-white/[0.1] bg-[#111319] p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-editorial text-base font-bold">Multimodal Creative Studio</h2>
           <p className="text-xs text-zinc-500">
@@ -65,8 +65,8 @@ export const CreativeView: React.FC<Props> = ({ plan }) => {
               onClick={() => setSelectedAd(aid)}
               className={`px-3 py-1 rounded-full font-mono text-xs border transition ${
                 selectedAd === aid
-                  ? "bg-zinc-900 text-white dark:bg-emerald-500 dark:text-obsidian-950 border-transparent"
-                  : "border-paper-300 dark:border-obsidian-700 hover:border-emerald-500"
+                  ? "bg-zinc-900 text-white dark:bg-[#E5B36A] dark:text-[#090A0D] border-transparent"
+                  : "border-white/[0.1] hover:border-[#E5B36A]"
               }`}
             >
               {aid}
@@ -77,10 +77,10 @@ export const CreativeView: React.FC<Props> = ({ plan }) => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Media Player / Image Preview */}
-        <div className="lg:col-span-6 rounded-xl border border-paper-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-950 p-4 space-y-3">
+        <div className="lg:col-span-6 rounded-xl border border-white/[0.1] bg-[#111319] p-4 space-y-3">
           <div className="flex items-center justify-between">
             <span className="font-mono text-xs font-semibold flex items-center gap-1.5">
-              {kind === "video" ? <Film className="w-4 h-4 text-emerald-600" /> : <ImageIcon className="w-4 h-4 text-blue-600" />}
+              {kind === "video" ? <Film className="w-4 h-4 text-[#E5B36A]" /> : <ImageIcon className="w-4 h-4 text-blue-600" />}
               {selectedAd} • {kind.toUpperCase()}
             </span>
             <span className="font-mono text-[11px] text-zinc-500">CTA: {String(ad.cta || "None")}</span>
@@ -92,7 +92,7 @@ export const CreativeView: React.FC<Props> = ({ plan }) => {
               key={mediaPaths[0]}
               src={`/${mediaPaths[0]}`}
               controls
-              className="w-full max-h-80 rounded-lg bg-black border border-paper-300 dark:border-obsidian-700"
+              className="w-full max-h-80 rounded-lg bg-black border border-white/[0.1]"
             />
           ) : (kind === "image" || kind === "gallery") && mediaPaths.length > 0 ? (
             <div className="grid grid-cols-2 gap-2">
@@ -101,12 +101,12 @@ export const CreativeView: React.FC<Props> = ({ plan }) => {
                   key={mp}
                   src={`/${mp}`}
                   alt={selectedAd}
-                  className="w-full max-h-64 object-contain rounded-lg bg-paper-50 dark:bg-obsidian-900 border border-paper-200 dark:border-obsidian-800"
+                  className="w-full max-h-64 object-contain rounded-lg bg-[#151821] border border-white/[0.06]"
                 />
               ))}
             </div>
           ) : (
-            <div className="rounded-lg border border-dashed border-paper-300 dark:border-obsidian-700 p-8 text-center text-xs text-zinc-500">
+            <div className="rounded-lg border border-dashed border-white/[0.1] p-8 text-center text-xs text-zinc-500">
               Caption-only ad (no attached image or video).
             </div>
           )}
@@ -120,9 +120,9 @@ export const CreativeView: React.FC<Props> = ({ plan }) => {
                   <button
                     key={String(s.segment_report_id)}
                     onClick={() => seekToMs(Number(s.segment_start_ms))}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-paper-300 dark:border-obsidian-700 bg-paper-50 dark:bg-obsidian-900 hover:border-emerald-500 font-mono text-[11px]"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-white/[0.1] bg-[#151821] hover:border-[#E5B36A] font-mono text-[11px]"
                   >
-                    <Play className="w-3 h-3 text-emerald-500" />
+                    <Play className="w-3 h-3 text-[#E5B36A]" />
                     {(Number(s.segment_start_ms) / 1000).toFixed(1)}s–{(Number(s.segment_end_ms) / 1000).toFixed(1)}s
                     <span className="text-zinc-500">({String(s.cta_clicks)} CTA)</span>
                   </button>
@@ -132,16 +132,16 @@ export const CreativeView: React.FC<Props> = ({ plan }) => {
           )}
 
           {/* Extracted Copy & OCR */}
-          <div className="space-y-2 pt-2 border-t border-paper-200 dark:border-obsidian-800 text-xs">
+          <div className="space-y-2 pt-2 border-t border-white/[0.06] text-xs">
             <div>
               <span className="font-mono text-[10.5px] uppercase text-zinc-500">Ad Copy:</span>
-              <p className="mt-0.5 text-zinc-800 dark:text-zinc-200 bg-paper-50 dark:bg-obsidian-900 p-2.5 rounded border border-paper-200 dark:border-obsidian-800">
+              <p className="mt-0.5 text-zinc-800 dark:text-zinc-200 bg-[#151821] p-2.5 rounded border border-white/[0.06]">
                 {String(ad.ad_copy || "(none)")}
               </p>
             </div>
             <div>
               <span className="font-mono text-[10.5px] uppercase text-zinc-500">Observed WinRT OCR Text:</span>
-              <p className="mt-0.5 font-mono text-[11px] text-zinc-600 dark:text-zinc-400 bg-paper-50 dark:bg-obsidian-900 p-2.5 rounded border border-paper-200 dark:border-obsidian-800">
+              <p className="mt-0.5 font-mono text-[11px] text-zinc-600 dark:text-zinc-400 bg-[#151821] p-2.5 rounded border border-white/[0.06]">
                 {String(obs.ocr_text || "(no text detected in visual frames)")}
               </p>
             </div>
@@ -151,7 +151,7 @@ export const CreativeView: React.FC<Props> = ({ plan }) => {
         {/* Segment Chart, Clearance & Recommendations */}
         <div className="lg:col-span-6 space-y-4">
           {segChartData.length > 0 && (
-            <div className="rounded-xl border border-paper-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-950 p-4">
+            <div className="rounded-xl border border-white/[0.1] bg-[#111319] p-4">
               <h3 className="font-editorial text-sm font-bold mb-2">
                 Video Segment CTA Rate (Clicks per 100 Playbacks)
               </h3>
@@ -162,7 +162,7 @@ export const CreativeView: React.FC<Props> = ({ plan }) => {
                     <XAxis dataKey="window" tick={{ fontSize: 10 }} />
                     <YAxis tick={{ fontSize: 10 }} />
                     <Tooltip />
-                    <Bar dataKey="ctaPer100" name="CTA / 100 starts" fill="#10B981" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="ctaPer100" name="CTA / 100 starts" fill="#E5B36A" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -170,14 +170,14 @@ export const CreativeView: React.FC<Props> = ({ plan }) => {
           )}
 
           {/* Clearance & Recommendations */}
-          <div className="rounded-xl border border-paper-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-950 p-4 space-y-3">
+          <div className="rounded-xl border border-white/[0.1] bg-[#111319] p-4 space-y-3">
             <h3 className="font-editorial text-sm font-bold">Placement Clearances ({selectedAd})</h3>
             {candForAd.map((c) => (
               <div
                 key={c.scope_id}
                 className={`rounded-lg border p-2.5 text-xs ${
                   c.creative_cleared
-                    ? "border-emerald-500/30 bg-emerald-500/8"
+                    ? "border-[#E5B36A]/35 bg-[#E5B36A]/10"
                     : "border-red-500/30 bg-red-500/8"
                 }`}
               >
@@ -191,19 +191,19 @@ export const CreativeView: React.FC<Props> = ({ plan }) => {
             ))}
           </div>
 
-          <div className="rounded-xl border border-paper-300 dark:border-obsidian-700 bg-white dark:bg-obsidian-950 p-4 space-y-2.5">
+          <div className="rounded-xl border border-white/[0.1] bg-[#111319] p-4 space-y-2.5">
             <h3 className="font-editorial text-sm font-bold flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-amber-500" />
               Evidence-Linked Creative Recommendations
             </h3>
             {plan && plan.creative_recommendations.length > 0 ? (
               plan.creative_recommendations.map((rec, i) => (
-                <div key={i} className="rounded-lg border border-paper-200 dark:border-obsidian-800 p-3 text-xs space-y-1">
+                <div key={i} className="rounded-lg border border-white/[0.06] p-3 text-xs space-y-1">
                   <div className="flex justify-between font-mono text-[11px]">
                     <span className="font-bold">
                       {rec.ad_variant_id ?? "New Creative Brief"} • {rec.element}
                     </span>
-                    {rec.reference && <span className="text-emerald-600">{rec.reference}</span>}
+                    {rec.reference && <span className="text-[#E5B36A]">{rec.reference}</span>}
                   </div>
                   <p className="font-medium text-zinc-800 dark:text-zinc-200">{rec.proposed_change}</p>
                   {rec.reason && <p className="text-zinc-500">{rec.reason}</p>}
