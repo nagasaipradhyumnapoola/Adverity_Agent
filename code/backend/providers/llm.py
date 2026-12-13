@@ -23,16 +23,19 @@ class ModelProvider:
 
     def detect_available_provider(self) -> tuple[str, str] | None:
         """Returns (provider_name, model_name) only if credentials/endpoint are actually usable."""
-        if not self.settings.enable_llm_synthesis:
+        if not self.settings.enable_llm_synthesis or self.settings.provider == "deterministic":
             return None
-        if self.settings.anthropic_api_key and (
+        pref = (self.settings.provider or "auto").lower()
+        if pref in ("auto", "anthropic") and self.settings.anthropic_api_key and (
             not self.settings.anthropic_base_url or "localhost" not in self.settings.anthropic_base_url
         ):
             return ("anthropic", self.settings.reasoning_model)
-        if self.settings.openai_api_key:
+        if pref in ("auto", "openai") and self.settings.openai_api_key:
             return ("openai", self.settings.reasoning_model)
+        if pref in ("auto", "gemini") and self.settings.gemini_api_key:
+            return ("gemini", self.settings.reasoning_model)
         # Check Ollama HTTP reachability with short timeout
-        if self.settings.ollama_base_url:
+        if pref in ("auto", "ollama") and self.settings.ollama_base_url:
             try:
                 r = httpx.get(f"{self.settings.ollama_base_url}/api/tags", timeout=1.0)
                 if r.status_code == 200:

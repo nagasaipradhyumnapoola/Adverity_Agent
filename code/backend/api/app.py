@@ -118,12 +118,23 @@ class CreateRunRequest(BaseModel):
 
 
 class SettingsUpdateRequest(BaseModel):
+    provider: str | None = None
     enable_llm_synthesis: bool | None = None
     reasoning_model: str | None = None
     extraction_model: str | None = None
     multimodal_model: str | None = None
+    anthropic_api_key: str | None = None
+    openai_api_key: str | None = None
+    gemini_api_key: str | None = None
+    clear_anthropic_key: bool = False
+    clear_openai_key: bool = False
+    clear_gemini_key: bool = False
+    ollama_base_url: str | None = None
     max_concurrency: int | None = None
+    token_budget: int | None = None
+    cost_budget_usd: float | None = None
     cache_enabled: bool | None = None
+    persist_to_local_env: bool = False
 
 
 class CsvUploadRequest(BaseModel):
@@ -575,18 +586,61 @@ def get_runtime_settings() -> dict[str, Any]:
 
 @app.post("/api/settings")
 def update_runtime_settings(body: SettingsUpdateRequest) -> dict[str, Any]:
+    if body.provider is not None:
+        orch.settings.provider = body.provider.strip() or "auto"
     if body.enable_llm_synthesis is not None:
         orch.settings.enable_llm_synthesis = body.enable_llm_synthesis
-    if body.reasoning_model is not None:
-        orch.settings.reasoning_model = body.reasoning_model
-    if body.extraction_model is not None:
-        orch.settings.extraction_model = body.extraction_model
-    if body.multimodal_model is not None:
-        orch.settings.multimodal_model = body.multimodal_model
+    if body.reasoning_model is not None and body.reasoning_model.strip():
+        orch.settings.reasoning_model = body.reasoning_model.strip()
+    if body.extraction_model is not None and body.extraction_model.strip():
+        orch.settings.extraction_model = body.extraction_model.strip()
+    if body.multimodal_model is not None and body.multimodal_model.strip():
+        orch.settings.multimodal_model = body.multimodal_model.strip()
+    if body.clear_anthropic_key:
+        orch.settings.anthropic_api_key = ""
+    elif body.anthropic_api_key and body.anthropic_api_key.strip():
+        orch.settings.anthropic_api_key = body.anthropic_api_key.strip()
+    if body.clear_openai_key:
+        orch.settings.openai_api_key = ""
+    elif body.openai_api_key and body.openai_api_key.strip():
+        orch.settings.openai_api_key = body.openai_api_key.strip()
+    if body.clear_gemini_key:
+        orch.settings.gemini_api_key = ""
+    elif body.gemini_api_key and body.gemini_api_key.strip():
+        orch.settings.gemini_api_key = body.gemini_api_key.strip()
+    if body.ollama_base_url is not None and body.ollama_base_url.strip():
+        orch.settings.ollama_base_url = body.ollama_base_url.strip()
     if body.max_concurrency is not None:
         orch.settings.max_concurrency = max(1, min(32, body.max_concurrency))
+    if body.token_budget is not None:
+        orch.settings.token_budget = max(1000, body.token_budget)
+    if body.cost_budget_usd is not None:
+        orch.settings.cost_budget_usd = max(0.0, body.cost_budget_usd)
     if body.cache_enabled is not None:
         orch.settings.cache_enabled = body.cache_enabled
+
+    if body.persist_to_local_env:
+        env_path = CODE_DIR / ".env"
+        lines = [
+            f"ADVERITY_PROVIDER={orch.settings.provider}",
+            f"ADVERITY_ENABLE_LLM={'1' if orch.settings.enable_llm_synthesis else '0'}",
+            f"ADVERITY_REASONING_MODEL={orch.settings.reasoning_model}",
+            f"ADVERITY_EXTRACTION_MODEL={orch.settings.extraction_model}",
+            f"ADVERITY_MULTIMODAL_MODEL={orch.settings.multimodal_model}",
+            f"ADVERITY_MAX_CONCURRENCY={orch.settings.max_concurrency}",
+            f"ADVERITY_TOKEN_BUDGET={orch.settings.token_budget}",
+            f"ADVERITY_COST_BUDGET_USD={orch.settings.cost_budget_usd}",
+            f"ADVERITY_CACHE_ENABLED={'1' if orch.settings.cache_enabled else '0'}",
+            f"OLLAMA_BASE_URL={orch.settings.ollama_base_url}",
+        ]
+        if orch.settings.anthropic_api_key:
+            lines.append(f"ANTHROPIC_API_KEY={orch.settings.anthropic_api_key}")
+        if orch.settings.openai_api_key:
+            lines.append(f"OPENAI_API_KEY={orch.settings.openai_api_key}")
+        if orch.settings.gemini_api_key:
+            lines.append(f"GEMINI_API_KEY={orch.settings.gemini_api_key}")
+        env_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
     return orch.settings.provider_status()
 
 

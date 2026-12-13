@@ -57,16 +57,38 @@ class Settings:
     cache_enabled: bool = os.getenv("ADVERITY_CACHE_ENABLED", "1") == "1"
     version: str = "1.0.0"
 
+    def _mask_key(self, val: str) -> str | None:
+        if not val:
+            return None
+        return f"••••{val[-4:]}" if len(val) >= 4 else "••••"
+
+    def active_mode(self) -> str:
+        if not self.enable_llm_synthesis or self.provider == "deterministic":
+            return "local/deterministic-engine"
+        if self.provider != "auto":
+            return f"{self.provider}/{self.reasoning_model}"
+        if self.anthropic_api_key:
+            return f"anthropic/{self.reasoning_model}"
+        if self.openai_api_key:
+            return f"openai/{self.reasoning_model}"
+        if self.gemini_api_key:
+            return f"gemini/{self.reasoning_model}"
+        return "local/deterministic-engine"
+
     def provider_status(self) -> dict[str, object]:
         return {
+            "active_mode": self.active_mode(),
             "provider_mode": self.provider,
             "enable_llm_synthesis": self.enable_llm_synthesis,
             "reasoning_model": self.reasoning_model,
             "extraction_model": self.extraction_model,
             "multimodal_model": self.multimodal_model,
             "anthropic_configured": bool(self.anthropic_api_key),
+            "anthropic_key_hint": self._mask_key(self.anthropic_api_key),
             "openai_configured": bool(self.openai_api_key),
+            "openai_key_hint": self._mask_key(self.openai_api_key),
             "gemini_configured": bool(self.gemini_api_key),
+            "gemini_key_hint": self._mask_key(self.gemini_api_key),
             "ollama_base_url": self.ollama_base_url,
             "max_concurrency": self.max_concurrency,
             "token_budget": self.token_budget,

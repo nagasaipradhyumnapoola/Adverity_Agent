@@ -73,7 +73,11 @@ npm install
 npm run build
 ```
 
-Optional environment configuration: copy `.env.example` to `.env` (no external LLM key is required for the deterministic engine; set `ADVERITY_ENABLE_LLM=1` and a provider key only if enabling optional LLM synthesis). If `dataset/` lives in a non-default location, set `ADVERITY_DATASET_DIR`.
+Optional environment & API key configuration:
+- **Deterministic mode (default):** Zero API keys or external inference calls are needed (`ADVERITY_ENABLE_LLM=0`).
+- **Server-side API keys via `.env`:** Copy `code/.env.example` to `code/.env` (excluded from Git and `code.zip`) and set `ADVERITY_ENABLE_LLM=1`, `ADVERITY_PROVIDER`, and `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / `GEMINI_API_KEY` (or `OLLAMA_BASE_URL`).
+- **Server-side API keys via Web UI:** Open **Settings -> Server-Side API Keys & Models** in the web interface to configure provider mode, model IDs, token/cost budgets, and password-masked keys directly in server memory (with optional save to untracked local `code/.env`). Keys are never sent back to the browser or packaged in submission archives.
+- **Custom Dataset Path:** If `dataset/` resides in a non-default folder, set `ADVERITY_DATASET_DIR`.
 
 ---
 
