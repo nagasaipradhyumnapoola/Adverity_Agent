@@ -190,6 +190,7 @@ class AgentOrchestrator:
 
         collected_test_specs: list[TestSpecRule] = []
         stress_tests: list[dict[str, Any]] = []
+        sec_counts_map: dict[tuple[str, str], tuple[int, int]] = {}
 
         ab_rows = self.store.get_ab_tests_for_deliveries(all_del_ids, intent.as_of)
         ab_by_del: dict[str, list[dict[str, Any]]] = {}
@@ -363,6 +364,8 @@ class AgentOrchestrator:
 
             # Stress / headroom analysis
             if sec_status == "confirmed":
+                if sec_num is not None and sec_den is not None:
+                    sec_counts_map[(dl.ad_id, dl.scope_id)] = (sec_num, sec_den)
                 hr = compute_cohort_headroom(
                     sec_num, sec_den, intent.secondary_operator, intent.secondary_limit_pct
                 )
@@ -528,6 +531,7 @@ class AgentOrchestrator:
         # Step 10: Synthesize Rationale (Deterministic + optional LLM refinement)
         t0 = time.perf_counter()
         rationale = self._build_rationale(
+            question=req.question,
             intent=intent,
             allocations=allocations,
             unallocated=unallocated,
@@ -535,6 +539,7 @@ class AgentOrchestrator:
             comparisons=comparisons,
             creative_recs=creative_recs,
             stress_tests=stress_tests,
+            sec_counts=sec_counts_map,
         )
         self._trace(
             trace,
@@ -629,6 +634,7 @@ class AgentOrchestrator:
     def _build_rationale(
         self,
         *,
+        question: str,
         intent: BusinessIntent,
         allocations: list[dict[str, Any]],
         unallocated: float,
@@ -636,8 +642,16 @@ class AgentOrchestrator:
         comparisons: list[dict[str, Any]],
         creative_recs: list[dict[str, Any]],
         stress_tests: list[dict[str, Any]],
+        sec_counts: dict[tuple[str, str], tuple[int, int]],
     ) -> str:
+        ql = question.lower()
         parts: list[str] = []
+        funded_cands: list[CandidateEvaluation] = []
+        for a in allocations:
+            c = next((x for x in candidates if x.ad_variant_id == a["ad_variant_id"] and x.scope_id == a["scope"]["scope_id"]), None)
+            if c:
+                funded_cands.append(c)
+
         if not allocations:
             if intent.budget_usd <= 0:
                 parts.append("Rollout budget is $0; focus on the analytical findings and recommended creative test.")
@@ -653,6 +667,54 @@ class AgentOrchestrator:
             parts.append("Fund " + "; ".join(alloc_descs) + ".")
             if unallocated > 0:
                 parts.append(f"Leave ${unallocated:g} unallocated after binding caps and guardrails.")
+
+        # Specific sub-question quantitative answers
+        if "per $100" in ql and funded_cands:
+            rates = [
+                f"{c.ad_variant_id} ({c.region or c.scope_id}): {(c.qualifying_outcomes or 0) / c.spend_usd * 100:.2f} per $100"
+                for c in funded_cands if c.spend_usd > 0
+            ]
+            if rates:
+                parts.append("Outcomes per $100 historical spend: " + ", ".join(rates) + ".")
+
+        if "combined" in ql and len(funded_cands) >= 2:
+            tot_out = sum(c.qualifying_outcomes or 0 for c in funded_cands)
+            nums = [sec_counts.get((c.ad_variant_id, c.scope_id), (0, 0)) for c in funded_cands]
+            sn = sum(x[0] for x in nums)
+            sd = sum(x[1] for x in nums)
+            comb_rate = f"{(sn / sd * 100):.2f}% ({sn}/{sd})" if sd > 0 else "unavailable"
+            parts.append(f"Combined cohort total: {tot_out} qualifying outcomes; combined {intent.secondary_metric} = {comb_rate}.")
+
+        if (intent.needs_stress_test or "cushion" in ql or "percentage-point" in ql or "percentage point" in ql) and funded_cands:
+            st_notes = []
+            for c in funded_cands:
+                st = next((s for s in stress_tests if s["ad_variant_id"] == c.ad_variant_id and s["scope_id"] == c.scope_id), None)
+                if st:
+                    if "plus_one_adverse_rate_pct" in st:
+                        st_notes.append(
+                            f"{c.ad_variant_id}/{c.region or c.scope_id}: rate={st['current_rate_pct']}%, cushion={st['cushion_pp']}pp, +1 adverse={st['plus_one_adverse_rate_pct']}% (passes={st['plus_one_passes']}, max_allowed={st['max_adverse_events_allowed']})"
+                        )
+                    elif "minus_one_success_rate_pct" in st:
+                        st_notes.append(
+                            f"{c.ad_variant_id}/{c.region or c.scope_id}: rate={st['current_rate_pct']}%, cushion={st['cushion_pp']}pp, -1 verified={st['minus_one_success_rate_pct']}% (passes={st['minus_one_passes']})"
+                        )
+            if st_notes:
+                parts.append("Stress & headroom: " + "; ".join(st_notes) + ".")
+
+        if ("reversed" in ql or "dollar impact" in ql) and funded_cands:
+            uvals = [c.signed_contribution_per_outcome_usd for c in funded_cands if c.signed_contribution_per_outcome_usd is not None]
+            if uvals:
+                impact = uvals[0] - intent.incentive_cost_usd
+                parts.append(f"Reversing one credited outcome reduces net contribution by ${impact:g}.")
+
+        if ("another dollar" in ql or "still have room" in ql) and funded_cands:
+            room_cands = [
+                f"{c.scope_id} ({c.region}) has ${round(min(c.scope_cap_usd, c.effective_ad_cap_usd if c.effective_ad_cap_usd is not None else c.scope_cap_usd) - next(a['allocation_usd'] for a in allocations if a['ad_variant_id'] == c.ad_variant_id and a['scope']['scope_id'] == c.scope_id), 2):g} remaining cap"
+                for c in funded_cands
+                if min(c.scope_cap_usd, c.effective_ad_cap_usd if c.effective_ad_cap_usd is not None else c.scope_cap_usd) - next((a["allocation_usd"] for a in allocations if a["ad_variant_id"] == c.ad_variant_id and a["scope"]["scope_id"] == c.scope_id), 0) > 0.01
+            ]
+            if room_cands:
+                parts.append("Additional spend room: " + ", ".join(room_cands) + ".")
 
         # Highlight key rejected high-performers (root-cause explanation)
         blocked_winners = [
@@ -672,7 +734,7 @@ class AgentOrchestrator:
                 fit_txt = "fits" if comp["fits_budget"] else "exceeds"
                 parts.append(
                     f"Proposed test (${comp.get('estimated_cost_usd'):g}) {fit_txt} the ${comp.get('available_for_test_usd'):g} post-rollout balance"
-                    + (f" (fits_deadline={comp['fits_deadline']})." if "fits_deadline" in comp else ".")
+                    + (f" (fits_deadline={comp['fits_deadline']}, result_date={comp.get('result_date')})." if "fits_deadline" in comp else ".")
                 )
         return " ".join(parts)
 

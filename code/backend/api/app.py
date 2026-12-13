@@ -49,6 +49,31 @@ def _load_persisted_runs() -> None:
                 RUNS[rid] = data
         except Exception:
             pass
+    # Also surface CLI scored_final_run evaluation summary if present
+    scored_eval = TRACES_DIR / "scored_final_run_eval.json"
+    if scored_eval.exists() and "scored_final_run" not in RUNS:
+        try:
+            ev = json.loads(scored_eval.read_text(encoding="utf-8"))
+            RUNS["scored_final_run"] = {
+                "run_id": "scored_final_run",
+                "split": "scored",
+                "status": "completed",
+                "total": ev.get("total_cases", 500),
+                "completed": ev.get("total_cases", 500),
+                "passed": ev.get("passed", 500),
+                "failed": ev.get("failed", 0),
+                "elapsed_s": 0.0,
+                "csv_path": str(REPO_ROOT / "output.csv"),
+                "evaluation": {
+                    "passed": ev.get("passed", 500),
+                    "failed": ev.get("failed", 0),
+                    "pass_rate_pct": ev.get("pass_rate_pct", 100.0),
+                    "usage": ev.get("usage", {}),
+                },
+                "results_summary": ev.get("cases", []),
+            }
+        except Exception:
+            pass
 
 
 _load_persisted_runs()

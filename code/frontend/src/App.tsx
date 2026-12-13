@@ -2,14 +2,11 @@ import React, { useEffect, useState } from "react";
 import { api } from "./api";
 import { Shell } from "./components/Shell";
 import { CampaignSummary, CaseSummary, DecisionPlan, NavSection } from "./types";
-import { BudgetView } from "./views/BudgetView";
-import { CampaignsView } from "./views/CampaignsView";
-import { CreativeView } from "./views/CreativeView";
+import { BackendView } from "./views/BackendView";
 import { EvidenceView } from "./views/EvidenceView";
-import { ExperimentsView } from "./views/ExperimentsView";
-import { OverviewView } from "./views/OverviewView";
+import { IntelligenceView } from "./views/IntelligenceView";
+import { LandingView } from "./views/LandingView";
 import { RunsView } from "./views/RunsView";
-import { SettingsView } from "./views/SettingsView";
 import { WorkspaceView } from "./views/WorkspaceView";
 
 export function App() {
@@ -57,13 +54,11 @@ export function App() {
       selectedCaseId={selectedCaseId}
     >
       {section === "overview" && (
-        <OverviewView
+        <LandingView
           datasetStatus={datasetStatus}
-          campaigns={campaigns}
-          cases={cases}
           activePlan={activePlan}
-          onSelectCase={setSelectedCaseId}
           onNavigate={setSection}
+          onSelectCase={setSelectedCaseId}
         />
       )}
       {section === "workspace" && (
@@ -77,8 +72,9 @@ export function App() {
           onOpenEvidence={openEvidence}
         />
       )}
-      {section === "campaigns" && (
-        <CampaignsView
+      {section === "backend" && <BackendView activePlan={activePlan} />}
+      {section === "intelligence" && (
+        <IntelligenceView
           campaigns={campaigns}
           selectedCaseId={selectedCaseId}
           plan={activePlan}
@@ -88,9 +84,6 @@ export function App() {
           }}
         />
       )}
-      {section === "budget" && <BudgetView plan={activePlan} />}
-      {section === "creative" && <CreativeView plan={activePlan} />}
-      {section === "experiments" && <ExperimentsView plan={activePlan} />}
       {section === "evidence" && (
         <EvidenceView
           plan={activePlan}
@@ -99,13 +92,6 @@ export function App() {
         />
       )}
       {section === "runs" && <RunsView />}
-      {section === "settings" && (
-        <SettingsView
-          dark={dark}
-          onToggleDark={() => setDark((d) => !d)}
-          datasetStatus={datasetStatus}
-        />
-      )}
     </Shell>
   );
 }

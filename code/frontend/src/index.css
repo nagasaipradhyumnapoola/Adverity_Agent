@@ -12,7 +12,7 @@
 }
 
 .paper-grain {
-  background-image: radial-gradient(rgba(20, 21, 24, 0.04) 1px, transparent 0);
+  background-image: radial-gradient(rgba(20, 21, 24, 0.038) 1px, transparent 0);
   background-size: 16px 16px;
 }
 
@@ -30,12 +30,37 @@
   }
 }
 
-.animate-flow-dash {
-  stroke-dasharray: 6 6;
-  animation: flowPulse 1.1s linear infinite;
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
 }
 
-/* Custom subtle scrollbars */
+@keyframes floatSlowAlt {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+.animate-flow-dash {
+  stroke-dasharray: 6 6;
+  animation: flowPulse 1.15s linear infinite;
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.animate-float-alt {
+  animation: floatSlowAlt 6.4s ease-in-out infinite;
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;

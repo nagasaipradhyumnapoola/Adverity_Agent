@@ -129,8 +129,8 @@ def analyze_completed_ab_tests(
             else ""
         )
 
-        varied_clean = list(dict.fromkeys(changed_elems))[:2] or ["variant difference"]
-        held_clean = list(dict.fromkeys(held_fixed))[:2] or ["audience, placement, dates, spend"]
+        varied_clean = [s.split(".")[-2].strip() if len(s) > 120 and "." in s[:-2] else s for s in list(dict.fromkeys(changed_elems))[:1]] or ["variant difference"]
+        held_clean = ["audience", "placement", "offer", "dates", "spend"] if any("shared" in h.lower() or "controls" in h.lower() for h in held_fixed) else (list(dict.fromkeys(held_fixed))[:2] or ["audience, placement, dates, spend"])
         results.append(
             {
                 "status": "analyzed",

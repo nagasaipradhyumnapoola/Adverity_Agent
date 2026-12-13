@@ -1,13 +1,10 @@
 export type NavSection =
   | "overview"
   | "workspace"
-  | "campaigns"
-  | "budget"
-  | "creative"
-  | "experiments"
+  | "backend"
+  | "intelligence"
   | "evidence"
-  | "runs"
-  | "settings";
+  | "runs";
 
 export interface TraceStep {
   step_id: string;

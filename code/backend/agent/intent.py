@@ -161,27 +161,39 @@ def compile_intent(req: MarketingRequest, brief_text: str = "") -> BusinessInten
 
     explicit_deliveries = sorted(set(re.findall(r"delivery_\d+", q)))
 
-    needs_creative_rec = any(
-        k in ql
-        for k in [
-            "creative", "copy", "video", "image", "still", "opening", "timestamp",
-            "caption", "headline", "edit", "brief", "sentence", "refresh", "carry over",
-            "suggest one idea", "framing", "visual", "cut", "rewrite", "wording",
-        ]
+    # Word-boundary precision for creative recommendations vs incidental mention of "creative" or "still"
+    has_creative_action = bool(
+        re.search(
+            r"\b(propose|recommend|suggest|draft|sketch|write|rewrite|edit|refresh|borrow|adapt|create|make|carry over|test)\b",
+            ql,
+        )
+    )
+    has_creative_noun = bool(
+        re.search(
+            r"\b(opening-shot|opening\s+edit|opening\s+shot|timestamp|video\s+segment|segment\s+engagement|video\s+cut|new\s+creative|creative\s+brief|creative\s+edit|creative\s+test|second\s+sentence|copy\s+experiment|verification-message|delivery-message|framing|image\s+detail|visual\s+element|still\s+to\s+use|cta\s+clicks)\b",
+            ql,
+        )
+    )
+    needs_creative_rec = (
+        has_creative_noun
+        or (has_creative_action and bool(re.search(r"\b(creative|copy|sentence|wording|headline|caption|opening|video|visual|image|angle|idea)\b", ql)))
+        or "suggest one idea" in ql
     )
     needs_new_creative_brief = any(k in ql for k in ["new creative", "creative brief", "make a new", "fresh creative", "refresh"])
-    needs_video_segment = any(k in ql for k in ["video", "timestamp", "segment", "playback", "opening", "cta clicks", "played"])
-    needs_completed_ab = any(k in ql for k in ["completed", "finished test", "trial establish", "trial", "what did the test"])
-    needs_proposed_ab = any(
-        k in ql
-        for k in [
-            "propose", "follow-up", "follow up", "a/b", "experiment", "test",
-            "comparison", "would you test", "draft", "revisit",
-        ]
-    ) and not (
-        # Avoid proposing a test when "test" only means "stress-test" or "test drive" or "test-mode"
-        ("stress-test" in ql or "stress test" in ql or "test drive" in ql or "test-mode" in ql or "starter tests" in ql)
-        and not any(k in ql for k in ["propose", "follow-up", "follow up", "a/b", "experiment", "comparison", "would you test", "opening-shot test", "test next", "test later", "model-check opening test", "draft"])
+    needs_video_segment = bool(
+        re.search(r"\b(timestamp|segment|playbacks|cta\s+clicks|opening-shot|opening\s+edit|opening\s+shot|played\s+portion|video\s+slot)\b", ql)
+    )
+    needs_completed_ab = bool(
+        re.search(r"\b(completed\s+(?:a/b|comparison|test|trial)|finished\s+test|trial\s+establish|completed\s+trial)\b", ql)
+    )
+
+    # Distinguish A/B experiment proposals from stress-tests / test-drives / test-mode / starter tests
+    ql_cleaned = re.sub(r"\b(stress-test|stress\s+test|test\s+drive|test-mode|starter\s+tests|test\s+whether\s+a\s+second)\b", "", ql)
+    needs_proposed_ab = bool(
+        re.search(
+            r"\b(propose|follow-up|follow\s+up|a/b|experiment|testable|future\s+test|would\s+you\s+test|opening-shot\s+test|copy\s+test|delivery-message\s+test|model-check\s+opening\s+test|price\s+the\s+test|draft\s+.*?\btest\b|sketch\s+.*?\btest\b|test\s+next|test\s+later|test\s+the\s+(?:second|pickup|opening|delivery|framing|sentence))\b",
+            ql_cleaned,
+        )
     )
     needs_peer = any(
         k in ql
@@ -189,9 +201,9 @@ def compile_intent(req: MarketingRequest, brief_text: str = "") -> BusinessInten
     )
     needs_stress = any(
         k in ql
-        for k in ["stress-test", "stress test", "one additional", "second substitution", "reversed", "one fewer", "if one of the"]
+        for k in ["stress-test", "stress test", "one additional", "second substitution", "reversed", "one fewer", "if one of the", "largest number of"]
     )
-    needs_headroom = any(k in ql for k in ["cushion", "headroom", "largest number of", "tolerate", "how much room", "another dollar", "absorb"])
+    needs_headroom = any(k in ql for k in ["cushion", "headroom", "percentage-point", "percentage point", "another dollar", "still have room", "reopen", "absorb"])
     needs_forecast = any(k in ql for k in ["project", "forecast", "expected"])
 
     # Detect per-ad signed contribution terms in question (e.g., "$22 per qualifying unit for ad_09 and $25 for ad_11")

@@ -6,9 +6,6 @@ export default {
     extend: {
       fontFamily: {
         editorial: ['"Libre Baskerville"', "Georgia", "serif"],
-        display: ['"Cormorant Garamond"', '"Libre Baskerville"', "serif"],
-        cooper: ['"Fraunces"', '"Libre Baskerville"', "serif"],
-        condensed: ['"Oswald"', '"Inter"', "sans-serif"],
         sans: ['"Inter"', "system-ui", "sans-serif"],
         mono: ['"JetBrains Mono"', "monospace"],
       },

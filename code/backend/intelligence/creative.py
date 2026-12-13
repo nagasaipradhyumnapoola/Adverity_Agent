@@ -12,6 +12,25 @@ def _has_telugu(text: str) -> bool:
     return any("\u0c00" <= ch <= "\u0c7f" for ch in text)
 
 
+def _clean_ocr_snippet(raw_ocr: str, limit: int = 100) -> str:
+    if not raw_ocr:
+        return ""
+    parts = []
+    seen = set()
+    for seg in raw_ocr.split("|"):
+        s = " ".join(seg.split()).strip()
+        if not s:
+            continue
+        low = s.lower()
+        if any(low in prev or prev in low for prev in seen):
+            continue
+        seen.add(low)
+        parts.append(s)
+    joined = " / ".join(parts)
+    return joined[:limit].strip()
+    return any("\u0c00" <= ch <= "\u0c7f" for ch in text)
+
+
 def _has_non_ascii_indic(text: str) -> bool:
     return any("\u0900" <= ch <= "\u0d7f" for ch in text)
 
@@ -375,7 +394,7 @@ class CreativeAnalyzer:
                     ts_label = f"00:{int(s_s):02d}–00:{int(e_s):02d}"
                 ad_obj = next((a for a in ads if a.ad_id == ad_id), None)
                 obs = self.inspect_ad_media(ad_obj, (int(best_seg["segment_start_ms"]), int(best_seg["segment_end_ms"])))
-                ocr_snip = (obs.get("ocr_text") or "").strip()[:120]
+                ocr_snip = _clean_ocr_snippet(obs.get("ocr_text") or "", 90)
                 first_rate = (int(first_seg["cta_clicks"]) / max(1, int(first_seg["playbacks_at_start"]))) * 100.0
                 recs.append(
                     {
@@ -384,7 +403,7 @@ class CreativeAnalyzer:
                         "reference": ts_label,
                         "proposed_change": (
                             f"Open with the high-engagement segment at {ts_label}"
-                            + (f" (visual text: '{ocr_snip}')" if ocr_snip else "")
+                            + (f" showing '{ocr_snip}'" if ocr_snip else "")
                             + "."
                         ),
                         "reason": (
