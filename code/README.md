@@ -62,8 +62,8 @@ Root-Cause    & Stress   (FFmpeg/OCR)  Science
 ## 3. Setup & Installation (Windows PowerShell)
 
 ```powershell
-cd hackerrank-orchestrate-december26
-python -m pip install -r code/requirements.txt
+# From repository root (or inside the directory where code.zip was extracted):
+python -m pip install -r code/requirements.txt   # or: python -m pip install -r requirements.txt
 ```
 
 Optional frontend build (already pre-built into `code/frontend/dist` when Node.js is available):
@@ -73,7 +73,7 @@ npm install
 npm run build
 ```
 
-Optional environment configuration: copy `code/.env.example` to `code/.env` (no external LLM key is required for the deterministic engine; set `ADVERITY_ENABLE_LLM=1` and a provider key only if enabling optional LLM synthesis).
+Optional environment configuration: copy `.env.example` to `.env` (no external LLM key is required for the deterministic engine; set `ADVERITY_ENABLE_LLM=1` and a provider key only if enabling optional LLM synthesis). If `dataset/` lives in a non-default location, set `ADVERITY_DATASET_DIR`.
 
 ---
 
@@ -81,7 +81,10 @@ Optional environment configuration: copy `code/.env.example` to `code/.env` (no 
 
 1. **Generate `output.csv` at repository root + scored traces + evaluation & usage reports (single command):**
    ```powershell
+   # From repository root:
    python code/main.py
+   # Or directly inside an extracted code.zip folder alongside dataset/:
+   python main.py
    ```
    Output files generated:
    - `output.csv` (500 rows, UTF-8, LF, compact JSON)

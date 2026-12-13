@@ -7,7 +7,26 @@ from pathlib import Path
 
 CODE_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = CODE_DIR.parent
-DATASET_DIR = REPO_ROOT / "dataset"
+
+
+def _resolve_dataset_dir() -> Path:
+    env_dir = os.getenv("ADVERITY_DATASET_DIR", "").strip()
+    candidates = [
+        Path(env_dir) if env_dir else None,
+        CODE_DIR / "dataset",
+        CODE_DIR.parent / "dataset",
+        Path.cwd() / "dataset",
+        Path.cwd().parent / "dataset",
+    ]
+    for cand in candidates:
+        if cand is not None and cand.exists():
+            return cand.resolve()
+    return REPO_ROOT / "dataset"
+
+
+DATASET_DIR = _resolve_dataset_dir()
+if not (REPO_ROOT / "dataset").exists() and (Path.cwd() / "dataset").exists():
+    REPO_ROOT = Path.cwd().resolve()
 CACHE_DIR = CODE_DIR / ".cache"
 TRACES_DIR = CODE_DIR / "traces"
 EVALUATION_DIR = CODE_DIR / "evaluation"

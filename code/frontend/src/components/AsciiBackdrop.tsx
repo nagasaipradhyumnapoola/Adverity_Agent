@@ -88,12 +88,12 @@ export const AsciiBackdrop: React.FC<AsciiBackdropProps> = ({
           if (variant === "light") {
             ctx.fillStyle =
               norm > 0.78
-                ? `rgba(217, 122, 74, ${alpha * 1.45})`
+                ? `rgba(163, 163, 163, ${alpha * 1.45})`
                 : `rgba(20, 20, 20, ${alpha})`;
           } else {
             ctx.fillStyle =
               norm > 0.76
-                ? `rgba(249, 185, 138, ${alpha * 1.45})`
+                ? `rgba(255, 255, 255, ${alpha * 1.45})`
                 : `rgba(250, 249, 246, ${alpha * 0.85})`;
           }
           ctx.fillText(ch, x, y);

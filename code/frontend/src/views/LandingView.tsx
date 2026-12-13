@@ -255,17 +255,17 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
   const chartSeries = useMemo(() => {
     if (lensMode === "naive") {
       return [
-        { name: "ad_13 Boston", score: 100 / 6.0, cpo: 6.0, fill: "#F9B98A" },
-        { name: "ad_13 Seattle", score: 100 / 6.0, cpo: 6.0, fill: "#FAF9F6" },
-        { name: "ad_12 Boston", score: 100 / 9.0, cpo: 9.0, fill: "#9E978D" },
-        { name: "ad_12 Seattle", score: 100 / 10.0, cpo: 10.0, fill: "#5A5650" },
+        { name: "ad_13 Boston", score: 100 / 6.0, cpo: 6.0, fill: "#FFFFFF" },
+        { name: "ad_13 Seattle", score: 100 / 6.0, cpo: 6.0, fill: "#F5F5F5" },
+        { name: "ad_12 Boston", score: 100 / 9.0, cpo: 9.0, fill: "#A3A3A3" },
+        { name: "ad_12 Seattle", score: 100 / 10.0, cpo: 10.0, fill: "#6B6B6B" },
       ];
     }
     return [
-      { name: "ad_13 Boston", score: 0, cpo: 6.0, fill: "#E06C5A" },
-      { name: "ad_13 Seattle", score: 110, cpo: 6.0, fill: "#63A38E" },
-      { name: "ad_12 Boston", score: 55, cpo: 9.0, fill: "#F9B98A" },
-      { name: "ad_12 Seattle", score: 0, cpo: 10.0, fill: "#5A5650" },
+      { name: "ad_13 Boston", score: 0, cpo: 6.0, fill: "#737373" },
+      { name: "ad_13 Seattle", score: 110, cpo: 6.0, fill: "#E5E5E5" },
+      { name: "ad_12 Boston", score: 55, cpo: 9.0, fill: "#FFFFFF" },
+      { name: "ad_12 Seattle", score: 0, cpo: 10.0, fill: "#6B6B6B" },
     ];
   }, [lensMode]);
 
@@ -277,16 +277,16 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
     <div
       ref={rootRef}
       onMouseMove={handleMouseMove}
-      className="relative bg-[#141414] text-[#FAF9F6] overflow-x-clip"
+      className="relative bg-[#0A0A0A] text-[#F5F5F5] overflow-x-clip"
     >
       {/* Floating minimal chapter rail */}
       <aside
         aria-label="Story Chapters"
         className="fixed right-5 top-1/2 -translate-y-1/2 z-40 hidden xl:flex flex-col items-end gap-3"
       >
-        <div className="w-[1px] h-10 bg-[#FAF9F6]/15 mr-1.5 relative overflow-hidden">
+        <div className="w-[1px] h-10 bg-[#F5F5F5]/15 mr-1.5 relative overflow-hidden">
           <div
-            className="w-full bg-[#F9B98A] transition-all duration-150"
+            className="w-full bg-[#FFFFFF] transition-all duration-150"
             style={{ height: `${Math.round(scrollRatio * 100)}%` }}
           />
         </div>
@@ -301,17 +301,17 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
               <span
                 className={`text-xs transition-all ${
                   isCurr
-                    ? "opacity-100 text-[#F9B98A] font-medium"
-                    : "opacity-0 group-hover:opacity-75 text-[#9E978D]"
+                    ? "opacity-100 text-[#FFFFFF] font-medium"
+                    : "opacity-0 group-hover:opacity-75 text-[#A3A3A3]"
                 }`}
               >
                 {ch.name}
               </span>
               <span
-                className={`block rounded-full transition-all ${
+                className={`block rounded-lg transition-all ${
                   isCurr
-                    ? "w-2.5 h-2.5 bg-[#F9B98A] ring-4 ring-[#F9B98A]/25"
-                    : "w-1.5 h-1.5 bg-[#FAF9F6]/25 group-hover:bg-[#FAF9F6]/60"
+                    ? "w-2.5 h-2.5 bg-[#FFFFFF] ring-4 ring-[#FFFFFF]/25"
+                    : "w-1.5 h-1.5 bg-[#F5F5F5]/25 group-hover:bg-[#F5F5F5]/60"
                 }`}
               />
             </button>
@@ -319,133 +319,109 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
         })}
       </aside>
 
-      {/* CHAPTER I: DARK KLINITY HERO (No top header, luminous peach orbit + smoked glass) */}
       <section
         id="ch-mist"
-        className="relative min-h-screen flex flex-col items-center justify-center px-6 py-16 overflow-hidden"
+        className="relative min-h-screen flex flex-col items-center justify-center px-6 py-14 overflow-hidden snap-start"
       >
-        <AsciiBackdrop variant="dark" density={1} className="absolute inset-0 w-full h-full opacity-80" />
+        <AsciiBackdrop variant="dark" density={1} className="absolute inset-0 w-full h-full opacity-75" />
 
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-[18%] left-1/2 -translate-x-1/2 w-[780px] h-[460px] rounded-full blur-[130px]"
+          className="pointer-events-none absolute top-[18%] left-1/2 -translate-x-1/2 w-[780px] h-[420px] rounded-full blur-[140px]"
           style={{
             background:
-              "radial-gradient(circle at 50% 45%, rgba(249,185,138,0.24), rgba(217,122,74,0.08) 55%, transparent 78%)",
+              "radial-gradient(circle at 50% 45%, rgba(255,255,255,0.14), rgba(163,163,163,0.05) 55%, transparent 78%)",
           }}
         />
 
-        <div className="relative z-10 max-w-5xl w-full mx-auto text-center space-y-7">
-          <h1 className="font-editorial text-4xl sm:text-6xl md:text-7xl leading-[1.06] tracking-tight text-[#FAF9F6]">
+        <div className="relative z-10 max-w-5xl w-full mx-auto text-center space-y-6">
+          <div className="inline-flex items-center gap-3 px-4 py-2 glass-frosted rounded-lg mx-auto">
+            <img
+              src="/adverity-logo.jpg"
+              alt="Adverity Emblem"
+              className="w-8 h-8 object-contain rounded-md bg-white p-0.5"
+            />
+            <span className="font-editorial text-lg italic text-[#F5F5F5]">Adverity</span>
+          </div>
+
+          <h1 className="font-editorial text-4xl sm:text-6xl md:text-[68px] leading-[1.05] tracking-tight text-[#F5F5F5]">
             A clearer lens for
             <br />
-            <span className="italic font-normal text-[#F9B98A]">every dollar at stake.</span>
+            <span className="italic font-normal text-[#FFFFFF]">every dollar at stake.</span>
           </h1>
 
-          <p className="max-w-2xl mx-auto text-base sm:text-lg text-[#9E978D] leading-relaxed">
+          <p className="max-w-2xl mx-auto text-sm sm:text-base text-[#A3A3A3] leading-relaxed">
             When Elena opens her campaign sheet with{" "}
-            <span className="text-[#FAF9F6] font-medium">$180 left before Sunday launch</span>, Boston’s
+            <span className="text-[#F5F5F5] font-medium">$180 left before Sunday launch</span>, Boston’s
             cheapest ad looks like an effortless win. Beneath the surface, a retention cliff, a pending
             reporting date, and three discrete caps quietly disagree.
           </p>
 
-          {/* Luminous Orbital Ring + Smoked Clear / Frosted / Blur Glass Cards */}
-          <div className="relative mx-auto max-w-4xl h-[340px] sm:h-[380px] flex items-center justify-center mt-2">
-            <svg
-              className="w-[290px] h-[290px] sm:w-[340px] sm:h-[340px] text-[#FAF9F6]/15 animate-orbit-slow"
-              viewBox="0 0 360 360"
-              fill="none"
-            >
-              <circle cx="180" cy="180" r="158" stroke="currentColor" strokeDasharray="3 7" />
-              <ellipse
-                cx="180"
-                cy="180"
-                rx="168"
-                ry="88"
-                transform="rotate(-18 180 180)"
-                stroke="#F9B98A"
-                strokeOpacity="0.55"
-                strokeWidth="1.3"
-              />
-              <circle cx="315" cy="112" r="4.5" fill="#F9B98A" />
-              <circle cx="48" cy="242" r="3" fill="#FAF9F6" fillOpacity="0.45" />
-            </svg>
-
+          {/* Non-overlapping 3-Column Clear / Frosted / Blur Monochrome Telemetry Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl mx-auto pt-2">
             <div
-              className="absolute glass-frosted rounded-[28px] p-5 flex flex-col items-center gap-2 transition-transform duration-300"
-              style={{ transform: `translate(${pointer.x * -6}px, ${pointer.y * -6}px)` }}
+              className="glass-clear rounded-lg p-5 text-left transition-transform duration-300"
+              style={{ transform: `translate(${pointer.x * 4}px, ${pointer.y * 4}px)` }}
             >
-              <img
-                src="/adverity-logo.jpg"
-                alt="Adverity Emblem"
-                className="w-14 h-14 object-contain rounded-xl bg-white p-1"
-              />
-              <span className="font-editorial text-xl italic text-[#FAF9F6]">Adverity</span>
-            </div>
-
-            <div
-              className="hidden sm:block absolute left-2 md:left-6 top-6 w-60 glass-clear rounded-2xl p-4 text-left transition-transform duration-300"
-              style={{ transform: `translate(${pointer.x * 12}px, ${pointer.y * 10}px) rotate(-1.5deg)` }}
-            >
-              <div className="flex items-center justify-between text-xs text-[#9E978D]">
+              <div className="flex items-center justify-between text-xs text-[#A3A3A3]">
                 <span>Clear · Signal</span>
-                <span className="text-[#E06C5A] font-semibold">Breach</span>
+                <span className="text-white/90 font-semibold">Breach</span>
               </div>
-              <div className="font-editorial text-2xl font-bold mt-1 text-[#FAF9F6] tabular-nums">
+              <div className="font-editorial text-2xl font-bold mt-1.5 text-[#F5F5F5] tabular-nums">
                 $6.00 / order
               </div>
-              <p className="text-xs text-[#9E978D] mt-1 leading-snug">
+              <p className="text-xs text-[#A3A3A3] mt-1.5 leading-relaxed">
                 Boston ad_13 boasts lowest CPA—but hides 12.0% 7-day uninstalls.
               </p>
             </div>
 
             <div
-              className="hidden sm:block absolute right-2 md:right-6 top-16 w-64 glass-frosted rounded-2xl p-4 text-left transition-transform duration-300"
-              style={{ transform: `translate(${pointer.x * -14}px, ${pointer.y * 8}px) rotate(1.2deg)` }}
+              className="glass-frosted rounded-lg p-5 text-left transition-transform duration-300"
+              style={{ transform: `translate(${pointer.x * -3}px, ${pointer.y * 3}px)` }}
             >
-              <div className="flex items-center justify-between text-xs text-[#9E978D]">
+              <div className="flex items-center justify-between text-xs text-[#A3A3A3]">
                 <span>Frosted · Cutoff</span>
-                <span className="text-[#F9B98A] font-semibold tabular-nums">2026-06-08</span>
+                <span className="text-[#FFFFFF] font-semibold tabular-nums">2026-06-08</span>
               </div>
-              <div className="font-editorial text-2xl font-bold mt-1 text-[#FAF9F6]">
+              <div className="font-editorial text-2xl font-bold mt-1.5 text-[#F5F5F5]">
                 Settled vs. Pending
               </div>
-              <p className="text-xs text-[#9E978D] mt-1 leading-snug">
+              <p className="text-xs text-[#A3A3A3] mt-1.5 leading-relaxed">
                 Seattle ad_12 matures three days after the 2026-06-05 cutoff.
               </p>
             </div>
 
             <div
-              className="hidden sm:block absolute left-10 md:left-24 bottom-2 w-64 glass-blur-peach rounded-2xl p-4 text-left transition-transform duration-300"
-              style={{ transform: `translate(${pointer.x * 10}px, ${pointer.y * -12}px) rotate(0.8deg)` }}
+              className="glass-blur-peach rounded-lg p-5 text-left transition-transform duration-300"
+              style={{ transform: `translate(${pointer.x * 4}px, ${pointer.y * -4}px)` }}
             >
-              <div className="flex items-center justify-between text-xs text-[#9E978D]">
+              <div className="flex items-center justify-between text-xs text-[#A3A3A3]">
                 <span>Blur · Equilibrium</span>
-                <span className="text-[#63A38E] font-semibold">Verified</span>
+                <span className="text-[#E5E5E5] font-semibold">Verified</span>
               </div>
-              <div className="font-editorial text-2xl font-bold mt-1 text-[#FAF9F6] tabular-nums">
+              <div className="font-editorial text-2xl font-bold mt-1.5 text-[#F5F5F5] tabular-nums">
                 $110 + $55 funded
               </div>
-              <p className="text-xs text-[#FAF9F6]/80 mt-1 leading-snug">
-                Holds <strong className="text-[#F9B98A]">$15 unallocated</strong> safely instead of forcing bad spend.
+              <p className="text-xs text-[#F5F5F5]/80 mt-1.5 leading-relaxed">
+                Holds <strong className="text-[#FFFFFF]">$15 unallocated</strong> safely instead of forcing bad spend.
               </p>
             </div>
           </div>
 
-          <div className="pt-4 space-y-5">
-            <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-xs text-[#9E978D] tabular-nums">
+          <div className="pt-3 space-y-4">
+            <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-xs text-[#A3A3A3] tabular-nums">
               <span>30 Client Campaigns</span>
-              <span className="text-[#F9B98A]">·</span>
+              <span className="text-[#FFFFFF]">·</span>
               <span>{String(datasetStatus?.scored_cases_count ?? 500)} Scored Decisions</span>
-              <span className="text-[#F9B98A]">·</span>
+              <span className="text-[#FFFFFF]">·</span>
               <span>37 / 37 Sample Exact</span>
-              <span className="text-[#F9B98A]">·</span>
+              <span className="text-[#FFFFFF]">·</span>
               <span>88 Media Assets Audited</span>
             </div>
 
             <button
               onClick={() => scrollTo("ch-dilemma")}
-              className="inline-flex items-center gap-2 text-xs font-medium text-[#FAF9F6]/70 hover:text-[#F9B98A] transition"
+              className="inline-flex items-center gap-2 text-xs font-medium text-[#F5F5F5]/70 hover:text-[#FFFFFF] transition"
             >
               <span>Follow Elena’s $180 through the evidence</span>
               <ArrowDown className="w-3.5 h-3.5 animate-bounce" />
@@ -455,35 +431,35 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
       </section>
 
       {/* CHAPTER II: BOSTON & SEATTLE CASE STUDY */}
-      <section id="ch-dilemma" className="relative py-28 px-6 max-w-6xl mx-auto">
+      <section id="ch-dilemma" className="relative min-h-screen flex items-center py-20 px-6 max-w-6xl mx-auto snap-start">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-5 lg:sticky lg:top-16 space-y-6 story-reveal">
-            <h2 className="font-editorial text-4xl sm:text-5xl leading-[1.1] text-[#FAF9F6]">
-              Why a spreadsheet would fund the <span className="italic text-[#F9B98A]">wrong city.</span>
+            <h2 className="font-editorial text-4xl sm:text-5xl leading-[1.1] text-[#F5F5F5]">
+              Why a spreadsheet would fund the <span className="italic text-[#FFFFFF]">wrong city.</span>
             </h2>
-            <p className="text-sm sm:text-base text-[#9E978D] leading-relaxed">
-              On June 5, 2026, Starbucks’ regional buyer has <strong className="text-[#FAF9F6]">$180</strong>{" "}
+            <p className="text-sm sm:text-base text-[#A3A3A3] leading-relaxed">
+              On June 5, 2026, Starbucks’ regional buyer has <strong className="text-[#F5F5F5]">$180</strong>{" "}
               left across Boston and Seattle, counting only a customer’s{" "}
               <em>first paid app order fulfilled by a participating store</em>.
             </p>
-            <p className="text-sm sm:text-base text-[#9E978D] leading-relaxed">
+            <p className="text-sm sm:text-base text-[#A3A3A3] leading-relaxed">
               Toggle the lens on the right to see what happens when Adverity Agent replaces surface CPA
               ranking with temporal cutoffs, 7-day uninstall guardrails, and scope caps.
             </p>
 
-            <div className="inline-flex p-1.5 rounded-full glass-frosted">
+            <div className="inline-flex p-1.5 rounded-lg glass-frosted">
               <button
                 onClick={() => setLensMode("naive")}
-                className={`px-5 py-2 rounded-full text-xs font-medium transition ${
-                  lensMode === "naive" ? "bg-[#FAF9F6] text-[#141414]" : "text-[#9E978D] hover:text-[#FAF9F6]"
+                className={`px-5 py-2 rounded-lg text-xs font-medium transition ${
+                  lensMode === "naive" ? "bg-[#F5F5F5] text-[#0A0A0A]" : "text-[#A3A3A3] hover:text-[#F5F5F5]"
                 }`}
               >
                 Spreadsheet View
               </button>
               <button
                 onClick={() => setLensMode("agent")}
-                className={`px-5 py-2 rounded-full text-xs font-medium transition ${
-                  lensMode === "agent" ? "bg-[#F9B98A] text-[#141414] font-semibold" : "text-[#9E978D] hover:text-[#FAF9F6]"
+                className={`px-5 py-2 rounded-lg text-xs font-medium transition ${
+                  lensMode === "agent" ? "bg-[#FFFFFF] text-[#0A0A0A] font-semibold" : "text-[#A3A3A3] hover:text-[#F5F5F5]"
                 }`}
               >
                 Adverity Evidence View
@@ -492,36 +468,36 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
           </div>
 
           <div className="lg:col-span-7 space-y-5 story-reveal">
-            <div className="glass-frosted rounded-3xl p-6 sm:p-7 space-y-5">
+            <div className="glass-frosted rounded-xl p-6 sm:p-7 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div className="text-xs text-[#9E978D]">
+                  <div className="text-xs text-[#A3A3A3]">
                     {lensMode === "naive"
                       ? "Inverse CPA Efficiency Score (Ignoring Guardrail & Cutoff)"
                       : "Verified Allocation ($ USD) Under <= 10% Uninstall Limit & 2026-06-05 Cutoff"}
                   </div>
-                  <h3 className="font-editorial text-2xl font-bold text-[#FAF9F6] mt-0.5">
+                  <h3 className="font-editorial text-2xl font-bold text-[#F5F5F5] mt-0.5">
                     {lensMode === "naive"
                       ? "Boston Video ad_13 falsely leads the table"
                       : "Seattle ad_13 ($110) + Boston ad_12 ($55), $15 Safe Reserve"}
                   </h3>
                 </div>
-                <span className="text-xs text-[#F9B98A] tabular-nums">campaign_03 · $180</span>
+                <span className="text-xs text-[#FFFFFF] tabular-nums">campaign_03 · $180</span>
               </div>
 
               <div className="h-56">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartSeries} barSize={38}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(250,249,246,0.08)" vertical={false} />
-                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#9E978D" }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fontSize: 11, fill: "#9E978D" }} axisLine={false} tickLine={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(245,245,245,0.08)" vertical={false} />
+                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#A3A3A3" }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fontSize: 11, fill: "#A3A3A3" }} axisLine={false} tickLine={false} />
                     <Tooltip
                       contentStyle={{
-                        background: "#1C1B19",
-                        border: "1px solid rgba(250,249,246,0.12)",
+                        background: "#161616",
+                        border: "1px solid rgba(245,245,245,0.12)",
                         borderRadius: "14px",
                         fontSize: "12px",
-                        color: "#FAF9F6",
+                        color: "#F5F5F5",
                       }}
                     />
                     <Bar dataKey="score" radius={[10, 10, 0, 0]}>
@@ -541,50 +517,50 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
                 return (
                   <div
                     key={c.id}
-                    className={`rounded-2xl p-5 transition duration-300 hover:-translate-y-0.5 ${
+                    className={`rounded-lg p-5 transition duration-300 hover:-translate-y-0.5 ${
                       isFunded ? "glass-blur-peach" : "glass-clear"
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-semibold text-[#FAF9F6]">{c.label}</span>
+                      <span className="text-sm font-semibold text-[#F5F5F5]">{c.label}</span>
                       {isFunded ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#63A38E] tabular-nums">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#E5E5E5] tabular-nums">
                           <CheckCircle2 className="w-3.5 h-3.5" /> ${c.allocated}
                         </span>
                       ) : isRejected ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#E06C5A]">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#737373]">
                           <XCircle className="w-3.5 h-3.5" /> Rejected
                         </span>
                       ) : (
-                        <span className="text-xs font-semibold text-[#F9B98A]">Pending Cutoff</span>
+                        <span className="text-xs font-semibold text-[#FFFFFF]">Pending Cutoff</span>
                       )}
                     </div>
 
                     <div className="mt-3 grid grid-cols-3 gap-2 text-xs tabular-nums">
                       <div>
-                        <div className="text-[#9E978D]">CPO</div>
-                        <div className="font-semibold text-[#FAF9F6]">${c.cpo.toFixed(2)}</div>
+                        <div className="text-[#A3A3A3]">CPO</div>
+                        <div className="font-semibold text-[#F5F5F5]">${c.cpo.toFixed(2)}</div>
                       </div>
                       <div>
-                        <div className="text-[#9E978D]">7d Uninst.</div>
+                        <div className="text-[#A3A3A3]">7d Uninst.</div>
                         <div
                           className={`font-semibold ${
-                            c.uninstallPct !== null && c.uninstallPct > 10 ? "text-[#E06C5A]" : "text-[#FAF9F6]"
+                            c.uninstallPct !== null && c.uninstallPct > 10 ? "text-[#737373]" : "text-[#F5F5F5]"
                           }`}
                         >
                           {c.uninstallPct === null ? "Pending" : `${c.uninstallPct}%`}
                         </div>
                       </div>
                       <div>
-                        <div className="text-[#9E978D]">Orders / Cap</div>
-                        <div className="font-semibold text-[#FAF9F6]">
+                        <div className="text-[#A3A3A3]">Orders / Cap</div>
+                        <div className="font-semibold text-[#F5F5F5]">
                           {c.orders} / ${c.capUsd}
                         </div>
                       </div>
                     </div>
 
-                    <p className="mt-3 text-xs text-[#9E978D] leading-relaxed">{c.note}</p>
-                    <div className="mt-2 text-[11px] text-[#9E978D]/80 tabular-nums">{c.reportDate}</div>
+                    <p className="mt-3 text-xs text-[#A3A3A3] leading-relaxed">{c.note}</p>
+                    <div className="mt-2 text-[11px] text-[#A3A3A3]/80 tabular-nums">{c.reportDate}</div>
                   </div>
                 );
               })}
@@ -594,16 +570,16 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
       </section>
 
       {/* CHAPTER III: EIGHT VAULTS & MULTIMODAL EYES */}
-      <section id="ch-vaults" className="relative py-28 px-6 bg-[#181715] overflow-hidden">
-        <AsciiBackdrop variant="dark" density={1} className="absolute inset-0 w-full h-full opacity-60" />
+      <section id="ch-vaults" className="relative min-h-screen flex items-center py-20 px-6 bg-[#111111] overflow-hidden snap-start">
+        <AsciiBackdrop variant="dark" density={1} className="absolute inset-0 w-full h-full opacity-55" />
 
-        <div className="relative z-10 max-w-6xl mx-auto space-y-10">
+        <div className="relative z-10 max-w-6xl w-full mx-auto space-y-10">
           <div className="max-w-3xl space-y-4 story-reveal">
-            <h2 className="font-editorial text-4xl sm:text-5xl leading-[1.1] text-[#FAF9F6]">
+            <h2 className="font-editorial text-4xl sm:text-5xl leading-[1.1] text-[#F5F5F5]">
               Every claim traces to video frames, SQLite timestamps, and{" "}
-              <span className="italic text-[#F9B98A]">isolated A/B arms.</span>
+              <span className="italic text-[#FFFFFF]">isolated A/B arms.</span>
             </h2>
-            <p className="text-sm sm:text-base text-[#9E978D] leading-relaxed max-w-2xl">
+            <p className="text-sm sm:text-base text-[#A3A3A3] leading-relaxed max-w-2xl">
               Four specialized deterministic modules interrogate the raw tables and media files before any
               allocation optimization runs.
             </p>
@@ -624,8 +600,8 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
                 <button
                   key={t.id}
                   onClick={() => setVaultTab(t.id)}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-medium transition ${
-                    active ? "bg-[#F9B98A] text-[#141414] font-semibold" : "glass-frosted text-[#FAF9F6]/80 hover:text-white"
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium transition ${
+                    active ? "bg-[#FFFFFF] text-[#0A0A0A] font-semibold" : "glass-frosted text-[#F5F5F5]/80 hover:text-white"
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -635,13 +611,13 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
             })}
           </div>
 
-          <div className="glass-charcoal rounded-3xl p-6 sm:p-8 story-reveal">
+          <div className="glass-charcoal rounded-xl p-6 sm:p-8 story-reveal">
             {vaultTab === "intent" && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div className="lg:col-span-5 space-y-3">
-                  <div className="text-xs font-medium text-[#F9B98A]">Word-Boundary Typed Compiler</div>
-                  <h3 className="font-editorial text-3xl text-[#FAF9F6]">Zero lost rules from prose</h3>
-                  <p className="text-sm text-[#9E978D] leading-relaxed">
+                  <div className="text-xs font-medium text-[#FFFFFF]">Word-Boundary Typed Compiler</div>
+                  <h3 className="font-editorial text-3xl text-[#F5F5F5]">Zero lost rules from prose</h3>
+                  <p className="text-sm text-[#A3A3A3] leading-relaxed">
                     Elena’s prompt specifies booking lists, cutoffs, fulfilled store orders, a 7-day uninstall
                     guardrail, and an opening-shot timestamp test. Everything compiles into an executable contract.
                   </p>
@@ -658,9 +634,9 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
                     ],
                     ["Creative Action", "Propose opening-shot test + timestamp"],
                   ].map(([k, v]) => (
-                    <div key={String(k)} className="rounded-2xl bg-white/[0.04] p-3.5">
-                      <div className="text-[11px] text-[#9E978D]">{k}</div>
-                      <div className="mt-1 text-[#F9B98A] font-medium break-words">{String(v)}</div>
+                    <div key={String(k)} className="rounded-lg bg-white/[0.04] p-3.5">
+                      <div className="text-[11px] text-[#A3A3A3]">{k}</div>
+                      <div className="mt-1 text-[#FFFFFF] font-medium break-words">{String(v)}</div>
                     </div>
                   ))}
                 </div>
@@ -670,14 +646,14 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
             {vaultTab === "sqlite" && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 <div className="lg:col-span-5 space-y-3">
-                  <div className="text-xs font-medium text-[#F9B98A]">8 Read-Only Databases · Zero Leakage</div>
-                  <h3 className="font-editorial text-3xl text-[#FAF9F6]">Strict temporal cutoff isolation</h3>
-                  <p className="text-sm text-[#9E978D] leading-relaxed">
+                  <div className="text-xs font-medium text-[#FFFFFF]">8 Read-Only Databases · Zero Leakage</div>
+                  <h3 className="font-editorial text-3xl text-[#F5F5F5]">Strict temporal cutoff isolation</h3>
+                  <p className="text-sm text-[#A3A3A3] leading-relaxed">
                     Both reported_on &lt;= as_of and effective_on &lt;= as_of are enforced on every SQLite query.
                     Post-cutoff revisions never leak into decisions, and unsettled windows remain null.
                   </p>
                 </div>
-                <pre className="lg:col-span-7 rounded-2xl bg-black/45 p-5 text-xs leading-relaxed text-[#FAF9F6]/85 overflow-x-auto tabular-nums">
+                <pre className="lg:col-span-7 rounded-lg bg-black/45 p-5 text-xs leading-relaxed text-[#F5F5F5]/85 overflow-x-auto tabular-nums">
 {`marketing_requests.csv (case_01, campaign_03, as_of = 2026-06-05)
   ├── campaign_briefs/starbucks.md        [margin & fulfillment terms]
   └── case_scopes.sqlite                  [scope_29 Seattle $110 · scope_110 Boston $55]
@@ -694,32 +670,32 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
             {vaultTab === "creative" && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div className="lg:col-span-5 space-y-3">
-                  <div className="text-xs font-medium text-[#F9B98A]">FFmpeg + Pillow + WinRT OCR</div>
-                  <h3 className="font-editorial text-3xl text-[#FAF9F6]">Inspecting inside the opening shot</h3>
-                  <p className="text-sm text-[#9E978D] leading-relaxed">
+                  <div className="text-xs font-medium text-[#FFFFFF]">FFmpeg + Pillow + WinRT OCR</div>
+                  <h3 className="font-editorial text-3xl text-[#F5F5F5]">Inspecting inside the opening shot</h3>
+                  <p className="text-sm text-[#A3A3A3] leading-relaxed">
                     All 88 media files are inspected with timestamped FFmpeg frame extraction and OCR, correlating
                     video_segment_metrics.sqlite CTA click rates per window.
                   </p>
                 </div>
-                <div className="lg:col-span-7 h-56 rounded-2xl bg-black/35 p-4">
-                  <div className="text-xs text-[#9E978D] mb-2">
+                <div className="lg:col-span-7 h-56 rounded-lg bg-black/35 p-4">
+                  <div className="text-xs text-[#A3A3A3] mb-2">
                     Video Segment CTA Clicks per 100 Playbacks (ad_13)
                   </div>
                   <ResponsiveContainer width="100%" height="88%">
                     <BarChart data={liveVideoSegs} barSize={44}>
                       <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" vertical={false} />
-                      <XAxis dataKey="window" tick={{ fontSize: 11, fill: "#FAF9F6" }} axisLine={false} tickLine={false} />
-                      <YAxis tick={{ fontSize: 11, fill: "#9E978D" }} axisLine={false} tickLine={false} />
+                      <XAxis dataKey="window" tick={{ fontSize: 11, fill: "#F5F5F5" }} axisLine={false} tickLine={false} />
+                      <YAxis tick={{ fontSize: 11, fill: "#A3A3A3" }} axisLine={false} tickLine={false} />
                       <Tooltip
                         contentStyle={{
-                          background: "#1C1B19",
-                          border: "1px solid rgba(250,249,246,0.12)",
+                          background: "#161616",
+                          border: "1px solid rgba(245,245,245,0.12)",
                           borderRadius: "12px",
-                          color: "#FAF9F6",
+                          color: "#F5F5F5",
                           fontSize: "12px",
                         }}
                       />
-                      <Bar dataKey="ctaRate" name="CTA / 100 Starts" fill="#F9B98A" radius={[8, 8, 0, 0]} />
+                      <Bar dataKey="ctaRate" name="CTA / 100 Starts" fill="#FFFFFF" radius={[8, 8, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -729,26 +705,26 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
             {vaultTab === "ab" && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div className="lg:col-span-5 space-y-3">
-                  <div className="text-xs font-medium text-[#F9B98A]">Disjoint vs. Confounded Isolation</div>
-                  <h3 className="font-editorial text-3xl text-[#FAF9F6]">Refusing unsupported causal credit</h3>
-                  <p className="text-sm text-[#9E978D] leading-relaxed">
+                  <div className="text-xs font-medium text-[#FFFFFF]">Disjoint vs. Confounded Isolation</div>
+                  <h3 className="font-editorial text-3xl text-[#F5F5F5]">Refusing unsupported causal credit</h3>
+                  <p className="text-sm text-[#A3A3A3] leading-relaxed">
                     Disjoint cohorts are verified before pooling, confounded multi-variable runs are flagged cleanly,
                     and test feasibility checks two-arm media cost + one-time fees separately from rollout capital.
                   </p>
                 </div>
                 <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                  <div className="rounded-2xl bg-white/[0.04] p-5 space-y-2">
-                    <div className="text-[#F9B98A] font-medium">Completed Comparison</div>
-                    <div className="font-semibold text-base text-[#FAF9F6]">Boston Video vs. Text (Settled)</div>
-                    <p className="text-[#9E978D] leading-relaxed">
+                  <div className="rounded-lg bg-white/[0.04] p-5 space-y-2">
+                    <div className="text-[#FFFFFF] font-medium">Completed Comparison</div>
+                    <div className="font-semibold text-base text-[#F5F5F5]">Boston Video vs. Text (Settled)</div>
+                    <p className="text-[#A3A3A3] leading-relaxed">
                       Video reaches lower CPO ($6 vs $9) yet breaches 10% uninstall ceiling (12% vs 4%). Text wins
                       eligibility cleanly.
                     </p>
                   </div>
-                  <div className="rounded-2xl bg-white/[0.04] p-5 space-y-2">
-                    <div className="text-[#F9B98A] font-medium">Proposed Test Spec</div>
-                    <div className="font-semibold text-base text-[#FAF9F6]">ad_13 Opening Hook (0.0s–3.0s)</div>
-                    <p className="text-[#9E978D] leading-relaxed">
+                  <div className="rounded-lg bg-white/[0.04] p-5 space-y-2">
+                    <div className="text-[#FFFFFF] font-medium">Proposed Test Spec</div>
+                    <div className="font-semibold text-base text-[#F5F5F5]">ad_13 Opening Hook (0.0s–3.0s)</div>
+                    <p className="text-[#A3A3A3] leading-relaxed">
                       Hold body copy and CTA fixed; isolate opening frame expectations to verify whether Boston
                       uninstall rate stays &le; 10%.
                     </p>
@@ -761,33 +737,33 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
       </section>
 
       {/* CHAPTER IV: LIVE MILP / LP EQUILIBRIUM SANDBOX */}
-      <section id="ch-solver" className="relative py-28 px-6 overflow-hidden">
+      <section id="ch-solver" className="relative min-h-screen flex items-center py-20 px-6 overflow-hidden snap-start">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
-            background: "radial-gradient(ellipse at 70% 35%, rgba(249,185,138,0.12), transparent 62%)",
+            background: "radial-gradient(ellipse at 70% 35%, rgba(255,255,255,0.12), transparent 62%)",
           }}
         />
         <div className="relative z-10 max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-5 space-y-5 story-reveal">
-            <h2 className="font-editorial text-4xl sm:text-5xl leading-[1.1] text-[#FAF9F6]">
+            <h2 className="font-editorial text-4xl sm:text-5xl leading-[1.1] text-[#F5F5F5]">
               Explore how real constraints bend every dollar.
             </h2>
-            <p className="text-sm sm:text-base text-[#9E978D] leading-relaxed">
+            <p className="text-sm sm:text-base text-[#A3A3A3] leading-relaxed">
               Adjust Elena’s rollout budget or widen the 7-day uninstall tolerance below. Every move calls
               the live backend optimization solver directly and updates allocations, reserves, and order
               projections.
             </p>
           </div>
 
-          <div className="lg:col-span-7 glass-frosted rounded-3xl p-6 sm:p-8 space-y-6 story-reveal">
+          <div className="lg:col-span-7 glass-frosted rounded-xl p-6 sm:p-8 space-y-6 story-reveal">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#FAF9F6]">
-                <Sliders className="w-4 h-4 text-[#F9B98A]" />
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#F5F5F5]">
+                <Sliders className="w-4 h-4 text-[#FFFFFF]" />
                 Interactive What-If Sandbox · case_01
               </div>
-              <span className="text-xs text-[#9E978D]">
+              <span className="text-xs text-[#A3A3A3]">
                 {simBusy ? "Solving MILP..." : simLive?.method ?? "scipy.optimize.milp"}
               </span>
             </div>
@@ -796,7 +772,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
               <div className="space-y-2">
                 <div className="flex justify-between text-xs font-medium">
                   <span>Available Budget</span>
-                  <span className="text-[#F9B98A] font-semibold tabular-nums">${simBudget}</span>
+                  <span className="text-[#FFFFFF] font-semibold tabular-nums">${simBudget}</span>
                 </div>
                 <input
                   type="range"
@@ -805,14 +781,14 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
                   step={5}
                   value={simBudget}
                   onChange={(e) => setSimBudget(Number(e.target.value))}
-                  className="w-full accent-[#F9B98A] cursor-pointer"
+                  className="w-full accent-white cursor-pointer"
                 />
               </div>
 
               <div className="space-y-2">
                 <div className="flex justify-between text-xs font-medium">
                   <span>Max 7-Day Uninstall Limit</span>
-                  <span className="text-[#F9B98A] font-semibold tabular-nums">&le; {simUninstallMax}%</span>
+                  <span className="text-[#FFFFFF] font-semibold tabular-nums">&le; {simUninstallMax}%</span>
                 </div>
                 <input
                   type="range"
@@ -821,27 +797,27 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
                   step={1}
                   value={simUninstallMax}
                   onChange={(e) => setSimUninstallMax(Number(e.target.value))}
-                  className="w-full accent-[#F9B98A] cursor-pointer"
+                  className="w-full accent-white cursor-pointer"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-3 gap-4 pt-2 tabular-nums">
-              <div className="rounded-2xl bg-white/[0.04] p-4">
-                <div className="text-xs text-[#9E978D]">Allocated</div>
-                <div className="font-editorial text-3xl font-bold text-[#FAF9F6] mt-0.5">
+              <div className="rounded-lg bg-white/[0.04] p-4">
+                <div className="text-xs text-[#A3A3A3]">Allocated</div>
+                <div className="font-editorial text-3xl font-bold text-[#F5F5F5] mt-0.5">
                   ${simBudget - (simLive?.unallocated ?? 15)}
                 </div>
               </div>
-              <div className="rounded-2xl bg-white/[0.04] p-4">
-                <div className="text-xs text-[#9E978D]">Unallocated</div>
-                <div className="font-editorial text-3xl font-bold text-[#F9B98A] mt-0.5">
+              <div className="rounded-lg bg-white/[0.04] p-4">
+                <div className="text-xs text-[#A3A3A3]">Unallocated</div>
+                <div className="font-editorial text-3xl font-bold text-[#FFFFFF] mt-0.5">
                   ${simLive?.unallocated ?? 15}
                 </div>
               </div>
-              <div className="rounded-2xl bg-white/[0.04] p-4">
-                <div className="text-xs text-[#9E978D]">Proj. Orders</div>
-                <div className="font-editorial text-3xl font-bold text-[#63A38E] mt-0.5">
+              <div className="rounded-lg bg-white/[0.04] p-4">
+                <div className="text-xs text-[#A3A3A3]">Proj. Orders</div>
+                <div className="font-editorial text-3xl font-bold text-[#E5E5E5] mt-0.5">
                   {simLive?.outcomes ?? 24.4}
                 </div>
               </div>
@@ -854,19 +830,19 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
               ]).map((a) => (
                 <div key={a.label} className="space-y-1">
                   <div className="flex justify-between text-xs">
-                    <span className="text-[#FAF9F6]">{a.label}</span>
-                    <span className="font-semibold text-[#F9B98A]">${a.usd}</span>
+                    <span className="text-[#F5F5F5]">{a.label}</span>
+                    <span className="font-semibold text-[#FFFFFF]">${a.usd}</span>
                   </div>
-                  <div className="h-2 rounded-full bg-white/[0.08] overflow-hidden">
+                  <div className="h-2 rounded-lg bg-white/[0.08] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#D97A4A] to-[#F9B98A] transition-all duration-300"
+                      className="h-full rounded-lg bg-gradient-to-r from-[#D4D4D4] to-[#FFFFFF] transition-all duration-300"
                       style={{ width: `${Math.min(100, Math.round((a.usd / Math.max(1, simBudget)) * 100))}%` }}
                     />
                   </div>
                 </div>
               ))}
               {simLive && simLive.allocations.length === 0 && (
-                <div className="text-xs text-[#E06C5A] py-2">
+                <div className="text-xs text-[#737373] py-2">
                   All eligible placements blocked under &le; {simUninstallMax}% ceiling — solver holds $
                   {simBudget} safely unallocated.
                 </div>
@@ -877,12 +853,12 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
       </section>
 
       {/* CHAPTER V: ARCHITECTURE & PROOF LEDGER */}
-      <section id="ch-proof" className="py-28 px-6 max-w-6xl mx-auto space-y-14">
+      <section id="ch-proof" className="min-h-screen flex flex-col justify-center py-20 px-6 max-w-6xl mx-auto space-y-14 snap-start">
         <div className="text-center max-w-2xl mx-auto space-y-4 story-reveal">
-          <h2 className="font-editorial text-4xl sm:text-5xl leading-[1.1] text-[#FAF9F6]">
+          <h2 className="font-editorial text-4xl sm:text-5xl leading-[1.1] text-[#F5F5F5]">
             Trust nothing without independent recomputation.
           </h2>
-          <p className="text-sm sm:text-base text-[#9E978D] leading-relaxed">
+          <p className="text-sm sm:text-base text-[#A3A3A3] leading-relaxed">
             Every recommendation passes through our deterministic pipeline and an independent SQLite verifier.
           </p>
         </div>
@@ -897,10 +873,10 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
           ].map((node) => {
             const Icon = node.icon;
             return (
-              <div key={node.title} className="glass-frosted rounded-2xl p-5 space-y-2 hover:-translate-y-0.5 transition">
-                <Icon className="w-5 h-5 text-[#F9B98A]" />
-                <div className="font-medium text-sm text-[#FAF9F6]">{node.title}</div>
-                <div className="text-xs text-[#9E978D]">{node.sub}</div>
+              <div key={node.title} className="glass-frosted rounded-lg p-5 space-y-2 hover:-translate-y-0.5 transition">
+                <Icon className="w-5 h-5 text-[#FFFFFF]" />
+                <div className="font-medium text-sm text-[#F5F5F5]">{node.title}</div>
+                <div className="text-xs text-[#A3A3A3]">{node.sub}</div>
               </div>
             );
           })}
@@ -914,8 +890,8 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
             { val: "$0.00", lbl: "Deterministic Zero-Drift Spend" },
           ].map((m) => (
             <div key={m.lbl} className="space-y-1">
-              <div className="font-editorial text-4xl sm:text-5xl font-bold text-[#FAF9F6]">{m.val}</div>
-              <div className="text-xs text-[#9E978D]">{m.lbl}</div>
+              <div className="font-editorial text-4xl sm:text-5xl font-bold text-[#F5F5F5]">{m.val}</div>
+              <div className="text-xs text-[#A3A3A3]">{m.lbl}</div>
             </div>
           ))}
         </div>
@@ -924,14 +900,14 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
       {/* CHAPTER VI: HORIZON FINALE — ONLY BOTTOM "OPEN AGENT" CTA, ZERO FAKE ICONS */}
       <section
         id="ch-horizon"
-        className="relative min-h-[75vh] flex flex-col items-center justify-center px-6 py-24 overflow-hidden"
+        className="relative min-h-screen flex flex-col items-center justify-center px-6 py-24 overflow-hidden snap-start"
       >
         <AsciiBackdrop variant="dark" density={1} className="absolute inset-0 w-full h-full opacity-75" />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 w-[680px] h-[380px] rounded-full blur-[130px]"
           style={{
-            background: "radial-gradient(circle, rgba(249,185,138,0.26), transparent 72%)",
+            background: "radial-gradient(circle, rgba(255,255,255,0.26), transparent 72%)",
           }}
         />
 
@@ -941,11 +917,11 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
             alt="Adverity Emblem"
             className="w-12 h-12 object-contain rounded-xl bg-white p-1 mx-auto"
           />
-          <h2 className="font-editorial text-4xl sm:text-6xl leading-[1.08] text-[#FAF9F6]">
+          <h2 className="font-editorial text-4xl sm:text-6xl leading-[1.08] text-[#F5F5F5]">
             Every marketing decision,{" "}
-            <span className="italic font-normal text-[#F9B98A]">backed by evidence.</span>
+            <span className="italic font-normal text-[#FFFFFF]">backed by evidence.</span>
           </h2>
-          <p className="text-sm sm:text-base text-[#9E978D] max-w-xl mx-auto leading-relaxed">
+          <p className="text-sm sm:text-base text-[#A3A3A3] max-w-xl mx-auto leading-relaxed">
             Enter the full workspace to load custom request CSVs, run single or full 500-case evaluations,
             inspect video segments, and audit every SQLite proof.
           </p>
@@ -953,7 +929,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
           <div className="pt-4">
             <button
               onClick={() => onOpenAgent("case_01")}
-              className="group inline-flex items-center gap-3 px-9 py-4 rounded-full bg-[#F9B98A] text-[#141414] text-sm font-semibold shadow-2xl shadow-black/40 hover:bg-[#FDDCBF] hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
+              className="group inline-flex items-center gap-3 px-9 py-4 rounded-lg bg-[#FFFFFF] text-[#0A0A0A] text-sm font-semibold shadow-2xl shadow-black/40 hover:bg-[#E5E5E5] hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
             >
               <span>Open Agent</span>
               <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />

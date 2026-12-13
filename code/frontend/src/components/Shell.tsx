@@ -23,11 +23,11 @@ export const Shell: React.FC<ShellProps> = ({
   children,
 }) => {
   if (activeSection === "overview") {
-    return <div className="min-h-screen bg-[#141414] text-[#FAF9F6]">{children}</div>;
+    return <div className="min-h-screen bg-[#0A0A0A] text-[#F5F5F5]">{children}</div>;
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#141414] text-[#FAF9F6]">
+    <div className="min-h-screen flex flex-col bg-[#0A0A0A] text-[#F5F5F5]">
       <header className="sticky top-0 z-30 glass-frosted">
         <div className="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between gap-6">
           <button
@@ -39,7 +39,7 @@ export const Shell: React.FC<ShellProps> = ({
               alt="Adverity Agent"
               className="w-6 h-6 object-contain rounded-md bg-white p-0.5"
             />
-            <span className="font-editorial text-xl font-bold tracking-tight text-[#FAF9F6]">
+            <span className="font-editorial text-xl font-bold tracking-tight text-[#F5F5F5]">
               Adverity
             </span>
           </button>
@@ -52,20 +52,20 @@ export const Shell: React.FC<ShellProps> = ({
                   key={item.id}
                   onClick={() => onSelectSection(item.id)}
                   className={`relative py-4 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
-                    active ? "text-[#FAF9F6]" : "text-[#9E978D] hover:text-[#FAF9F6]"
+                    active ? "text-[#F5F5F5]" : "text-[#A3A3A3] hover:text-[#F5F5F5]"
                   }`}
                 >
                   {item.label}
                   {active && (
-                    <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#F9B98A] rounded-full" />
+                    <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#FFFFFF] rounded-lg" />
                   )}
                 </button>
               );
             })}
           </nav>
 
-          <div className="hidden lg:flex items-center gap-2 text-xs text-[#9E978D] tabular-nums shrink-0">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#63A38E]" />
+          <div className="hidden lg:flex items-center gap-2 text-xs text-[#A3A3A3] tabular-nums shrink-0">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#E5E5E5]" />
             <span>500/500 Verified</span>
           </div>
         </div>

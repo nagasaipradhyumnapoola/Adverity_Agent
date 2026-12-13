@@ -38,10 +38,10 @@ export const OverviewView: React.FC<Props> = ({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#FAF9F6]">
+          <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#F5F5F5]">
             Dataset, Decisions &amp; Readiness
           </h1>
-          <p className="text-sm text-[#9E978D] max-w-2xl">
+          <p className="text-sm text-[#A3A3A3] max-w-2xl">
             Live inventory across all 8 read-only SQLite sources, 30 campaign briefs, completed verification runs,
             and custom uploaded scenarios.
           </p>
@@ -49,13 +49,13 @@ export const OverviewView: React.FC<Props> = ({
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => onNavigate("runs")}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-clear hover:bg-white/10 text-[#FAF9F6] text-xs font-medium transition"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg glass-clear hover:bg-white/10 text-[#F5F5F5] text-xs font-medium transition"
           >
-            <Play className="w-3.5 h-3.5 text-[#F9B98A]" /> Load Data &amp; Execute Runs
+            <Play className="w-3.5 h-3.5 text-[#FFFFFF]" /> Load Data &amp; Execute Runs
           </button>
           <button
             onClick={() => onNavigate("workspace")}
-            className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#F9B98A] text-[#141414] hover:bg-[#FDDCBF] text-xs font-semibold transition"
+            className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-[#FFFFFF] text-[#0A0A0A] hover:bg-[#E5E5E5] text-xs font-semibold transition"
           >
             Inspect Requests <ArrowRight className="w-3.5 h-3.5" />
           </button>
@@ -85,29 +85,29 @@ export const OverviewView: React.FC<Props> = ({
             sub: latestRun ? `Latest run: ${latestRun.run_id}` : "Independent SQLite audit",
           },
         ].map((card) => (
-          <div key={card.label} className="glass-frosted rounded-3xl p-5 space-y-1.5">
-            <div className="text-xs font-medium text-[#9E978D]">{card.label}</div>
-            <div className="font-editorial text-3xl sm:text-4xl font-bold text-[#FAF9F6]">{card.value}</div>
-            <div className="text-xs text-[#9E978D]">{card.sub}</div>
+          <div key={card.label} className="glass-frosted rounded-xl p-5 space-y-1.5">
+            <div className="text-xs font-medium text-[#A3A3A3]">{card.label}</div>
+            <div className="font-editorial text-3xl sm:text-4xl font-bold text-[#F5F5F5]">{card.value}</div>
+            <div className="text-xs text-[#A3A3A3]">{card.sub}</div>
           </div>
         ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 glass-frosted rounded-3xl p-6 space-y-4">
+        <div className="lg:col-span-7 glass-frosted rounded-xl p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-editorial text-xl font-bold text-[#FAF9F6] flex items-center gap-2">
-              <Database className="w-4 h-4 text-[#F9B98A]" />
+            <h2 className="font-editorial text-xl font-bold text-[#F5F5F5] flex items-center gap-2">
+              <Database className="w-4 h-4 text-[#FFFFFF]" />
               Connected SQLite Vaults ({sqliteDbs.length})
             </h2>
-            <span className="text-xs text-[#63A38E] font-medium flex items-center gap-1">
+            <span className="text-xs text-[#E5E5E5] font-medium flex items-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5" /> Read-only URI mode
             </span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
-              <thead className="border-b border-white/[0.08] text-left text-[#9E978D]">
+              <thead className="border-b border-white/[0.08] text-left text-[#A3A3A3]">
                 <tr>
                   <th className="py-2 pr-3 font-medium">Database</th>
                   <th className="py-2 pr-3 font-medium">Tables</th>
@@ -118,12 +118,12 @@ export const OverviewView: React.FC<Props> = ({
               <tbody className="divide-y divide-white/[0.05] tabular-nums">
                 {sqliteDbs.map((db) => (
                   <tr key={String(db.database)} className="hover:bg-white/[0.03] transition">
-                    <td className="py-2.5 pr-3 font-medium text-[#FAF9F6]">{String(db.database)}</td>
-                    <td className="py-2.5 pr-3 text-[#9E978D]">{(db.tables as string[]).join(", ")}</td>
-                    <td className="py-2.5 pr-3 text-right text-[#F9B98A] font-medium">
+                    <td className="py-2.5 pr-3 font-medium text-[#F5F5F5]">{String(db.database)}</td>
+                    <td className="py-2.5 pr-3 text-[#A3A3A3]">{(db.tables as string[]).join(", ")}</td>
+                    <td className="py-2.5 pr-3 text-right text-[#FFFFFF] font-medium">
                       {Number(db.rows).toLocaleString()}
                     </td>
-                    <td className="py-2.5 text-right text-[#9E978D]">{String(db.size_kb)} KB</td>
+                    <td className="py-2.5 text-right text-[#A3A3A3]">{String(db.size_kb)} KB</td>
                   </tr>
                 ))}
               </tbody>
@@ -132,32 +132,32 @@ export const OverviewView: React.FC<Props> = ({
         </div>
 
         <div className="lg:col-span-5 space-y-5">
-          <div className="glass-frosted rounded-3xl p-6 space-y-3">
-            <h2 className="font-editorial text-xl font-bold text-[#FAF9F6] flex items-center gap-2">
-              <FileSpreadsheet className="w-4 h-4 text-[#F9B98A]" />
+          <div className="glass-frosted rounded-xl p-6 space-y-3">
+            <h2 className="font-editorial text-xl font-bold text-[#F5F5F5] flex items-center gap-2">
+              <FileSpreadsheet className="w-4 h-4 text-[#FFFFFF]" />
               Submission Contract Status
             </h2>
             <div className="space-y-2 text-xs tabular-nums">
               <div className="flex justify-between py-1.5 border-b border-white/[0.06]">
-                <span className="text-[#9E978D]">output.csv</span>
-                <span className="font-semibold text-[#63A38E]">
+                <span className="text-[#A3A3A3]">output.csv</span>
+                <span className="font-semibold text-[#E5E5E5]">
                   {datasetStatus?.output_csv_valid
                     ? `Valid (${datasetStatus.output_csv_rows} rows)`
                     : "Not generated yet"}
                 </span>
               </div>
               <div className="flex justify-between py-1.5">
-                <span className="text-[#9E978D]">Multimodal Cache Index</span>
-                <span className="font-semibold text-[#FAF9F6]">
+                <span className="text-[#A3A3A3]">Multimodal Cache Index</span>
+                <span className="font-semibold text-[#F5F5F5]">
                   {String(datasetStatus?.indexed_media_assets ?? 88)} assets indexed
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="glass-frosted rounded-3xl p-6 space-y-3">
-            <h2 className="font-editorial text-xl font-bold text-[#FAF9F6] flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#63A38E]" />
+          <div className="glass-frosted rounded-xl p-6 space-y-3">
+            <h2 className="font-editorial text-xl font-bold text-[#F5F5F5] flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-[#E5E5E5]" />
               Quick Open Key Scenarios
             </h2>
             <div className="space-y-2">
@@ -165,15 +165,15 @@ export const OverviewView: React.FC<Props> = ({
                 <button
                   key={cs.case_id}
                   onClick={() => onOpenCase(cs.case_id)}
-                  className="w-full text-left rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] p-3 text-xs transition flex items-center justify-between gap-3"
+                  className="w-full text-left rounded-lg bg-white/[0.04] hover:bg-white/[0.08] p-3 text-xs transition flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
-                    <div className="font-semibold text-[#FAF9F6] tabular-nums">
+                    <div className="font-semibold text-[#F5F5F5] tabular-nums">
                       {cs.case_id} · {cs.campaign_id} · ${cs.budget_usd}
                     </div>
-                    <div className="text-[#9E978D] truncate mt-0.5">{cs.question}</div>
+                    <div className="text-[#A3A3A3] truncate mt-0.5">{cs.question}</div>
                   </div>
-                  <ArrowRight className="w-3.5 h-3.5 shrink-0 text-[#F9B98A]" />
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0 text-[#FFFFFF]" />
                 </button>
               ))}
             </div>

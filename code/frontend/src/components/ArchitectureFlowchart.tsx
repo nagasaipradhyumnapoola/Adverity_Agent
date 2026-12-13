@@ -111,22 +111,22 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
   const nodeMap = Object.fromEntries(NODES.map((n) => [n.id, n]));
 
   return (
-    <div className="glass-frosted rounded-3xl overflow-hidden">
+    <div className="glass-frosted rounded-xl overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-white/[0.06]">
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="inline-flex h-2 w-2 rounded-full bg-[#F9B98A] animate-pulse" />
-          <h3 className="font-editorial text-lg font-bold text-[#FAF9F6]">
+          <span className="inline-flex h-2 w-2 rounded-lg bg-[#FFFFFF] animate-pulse" />
+          <h3 className="font-editorial text-lg font-bold text-[#F5F5F5]">
             Autonomous Tool-Calling Graph
           </h3>
           {caseId && (
-            <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-white/[0.06] text-[#9E978D]">
+            <span className="text-[11px] px-2.5 py-0.5 rounded-lg bg-white/[0.06] text-[#A3A3A3]">
               {caseId}
             </span>
           )}
           {verdict && (
             <span
-              className={`text-[11px] px-2.5 py-0.5 rounded-full font-semibold ${
-                verdict === "PASS" ? "bg-[#63A38E]/15 text-[#63A38E]" : "bg-[#E06C5A]/15 text-[#E06C5A]"
+              className={`text-[11px] px-2.5 py-0.5 rounded-lg font-semibold ${
+                verdict === "PASS" ? "bg-[#E5E5E5]/15 text-[#E5E5E5]" : "bg-[#737373]/15 text-[#737373]"
               }`}
             >
               Verifier: {verdict}
@@ -134,12 +134,12 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
           )}
         </div>
         <div className="flex items-center gap-2 tabular-nums">
-          <span className="text-[11px] text-[#9E978D]">
+          <span className="text-[11px] text-[#A3A3A3]">
             {effectiveSteps.length} calls · {effectiveSteps.reduce((acc, s) => acc + s.duration_ms, 0).toFixed(1)} ms
           </span>
           <button
             onClick={startReplay}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#F9B98A] text-[#141414] hover:bg-[#FDDCBF] transition"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#FFFFFF] text-[#0A0A0A] hover:bg-[#E5E5E5] transition"
           >
             <Play className="w-3 h-3" />
             {isPlaying ? "Replaying..." : "Replay Execution"}
@@ -150,7 +150,7 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
                 setIsPlaying(false);
                 setReplayIndex(-1);
               }}
-              className="p-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#FAF9F6]"
+              className="p-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-[#F5F5F5]"
               title="Reset replay"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -163,10 +163,10 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
         <svg viewBox="0 0 1120 315" className="w-full min-w-[780px] h-auto select-none">
           <defs>
             <marker id="arrowDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#5A5650" />
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#6B6B6B" />
             </marker>
             <marker id="arrowPeachDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#F9B98A" />
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#FFFFFF" />
             </marker>
           </defs>
 
@@ -178,8 +178,8 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
               const pathD = `M ${a.x + a.w / 2} ${a.y + a.h} C ${a.x + a.w / 2} ${a.y + a.h + 45}, ${b.x + b.w / 2} ${b.y + b.h + 110}, ${b.x + b.w / 2} ${b.y + b.h}`;
               return (
                 <g key={i}>
-                  <path d={pathD} fill="none" stroke="#F9B98A" strokeOpacity="0.6" strokeWidth={1.6} strokeDasharray="4 4" markerEnd="url(#arrowPeachDark)" />
-                  <text x={(a.x + b.x + b.w) / 2} y={298} textAnchor="middle" fill="#F9B98A" fontSize="10">
+                  <path d={pathD} fill="none" stroke="#FFFFFF" strokeOpacity="0.6" strokeWidth={1.6} strokeDasharray="4 4" markerEnd="url(#arrowPeachDark)" />
+                  <text x={(a.x + b.x + b.w) / 2} y={298} textAnchor="middle" fill="#FFFFFF" fontSize="10">
                     Targeted Repair Loop (bounded &lt;= 2)
                   </text>
                 </g>
@@ -197,7 +197,7 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
                 d={`M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`}
                 fill="none"
                 className={isActive ? "animate-flow-dash" : ""}
-                stroke={isActive ? "#F9B98A" : "#383530"}
+                stroke={isActive ? "#FFFFFF" : "#333333"}
                 strokeWidth={isActive ? 2.2 : 1.5}
                 markerEnd={isActive ? "url(#arrowPeachDark)" : "url(#arrowDark)"}
               />
@@ -219,24 +219,24 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
                   width={n.w}
                   height={n.h}
                   rx={14}
-                  fill={isSelected || isPulsing ? "#29221C" : hasFail ? "#2B1818" : "#1C1B19"}
-                  stroke={isSelected || isPulsing ? "#F9B98A" : hasFail ? "#E06C5A" : "#2F2C28"}
+                  fill={isSelected || isPulsing ? "#222222" : hasFail ? "#1C1C1C" : "#161616"}
+                  stroke={isSelected || isPulsing ? "#FFFFFF" : hasFail ? "#737373" : "#333333"}
                   strokeWidth={isSelected || isPulsing ? 2 : 1.2}
                 />
                 <foreignObject x={n.x + 9} y={n.y + 8} width={n.w - 18} height={n.h - 16}>
                   <div className="flex flex-col justify-between h-full">
                     <div className="flex items-center justify-between gap-1">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <Icon className={`w-3.5 h-3.5 shrink-0 ${isSelected || isPulsing ? "text-[#F9B98A]" : "text-[#9E978D]"}`} />
-                        <span className="text-[11px] font-semibold truncate text-[#FAF9F6]">{n.label}</span>
+                        <Icon className={`w-3.5 h-3.5 shrink-0 ${isSelected || isPulsing ? "text-[#FFFFFF]" : "text-[#A3A3A3]"}`} />
+                        <span className="text-[11px] font-semibold truncate text-[#F5F5F5]">{n.label}</span>
                       </div>
-                      <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-white/[0.06] text-[#9E978D] shrink-0 tabular-nums">
+                      <span className="text-[9px] px-1.5 py-0.5 rounded-lg bg-white/[0.06] text-[#A3A3A3] shrink-0 tabular-nums">
                         {totalMs.toFixed(1)}ms
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-[9.5px] text-[#9E978D] truncate">{n.sublabel}</span>
-                      {steps.length > 0 && <CheckCircle2 className="w-3 h-3 text-[#63A38E] shrink-0" />}
+                      <span className="text-[9.5px] text-[#A3A3A3] truncate">{n.sublabel}</span>
+                      {steps.length > 0 && <CheckCircle2 className="w-3 h-3 text-[#E5E5E5] shrink-0" />}
                     </div>
                   </div>
                 </foreignObject>
@@ -249,27 +249,27 @@ export const ArchitectureFlowchart: React.FC<Props> = ({ trace = [], caseId, ver
       <div className="border-t border-white/[0.06] bg-white/[0.02] px-5 py-4">
         <div className="flex items-center justify-between mb-2.5">
           <div className="flex items-center gap-2">
-            <Terminal className="w-3.5 h-3.5 text-[#F9B98A]" />
-            <span className="text-xs font-semibold text-[#FAF9F6]">
+            <Terminal className="w-3.5 h-3.5 text-[#FFFFFF]" />
+            <span className="text-xs font-semibold text-[#F5F5F5]">
               Node Inspector: {nodeMap[selectedNodeId]?.label}
             </span>
           </div>
-          <span className="text-[11px] text-[#9E978D]">Click any node to inspect tool payloads</span>
+          <span className="text-[11px] text-[#A3A3A3]">Click any node to inspect tool payloads</span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {selectedSteps.map((st) => (
-            <div key={st.step_id} className="rounded-2xl bg-white/[0.04] p-3.5 text-xs">
+            <div key={st.step_id} className="rounded-lg bg-white/[0.04] p-3.5 text-xs">
               <div className="flex items-center justify-between gap-2 mb-1 tabular-nums">
-                <span className="font-semibold text-[#F9B98A]">
+                <span className="font-semibold text-[#FFFFFF]">
                   {st.step_id} · {st.tool_name}()
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/[0.06] text-[#9E978D]">
+                <span className="text-[10px] px-2 py-0.5 rounded-lg bg-white/[0.06] text-[#A3A3A3]">
                   {st.phase} · {st.duration_ms}ms
                 </span>
               </div>
-              <p className="text-[#FAF9F6]/85 mb-2">{st.summary}</p>
+              <p className="text-[#F5F5F5]/85 mb-2">{st.summary}</p>
               {(Object.keys(st.inputs).length > 0 || Object.keys(st.outputs).length > 0) && (
-                <pre className="text-[10px] bg-black/30 p-2.5 rounded-xl overflow-x-auto text-[#9E978D]">
+                <pre className="text-[10px] bg-black/30 p-2.5 rounded-xl overflow-x-auto text-[#A3A3A3]">
                   {JSON.stringify({ inputs: st.inputs, outputs: st.outputs }, null, 0)}
                 </pre>
               )}
