@@ -1,12 +1,53 @@
 import React, { useEffect, useState } from "react";
-import { Download, Play, ShieldCheck, Square } from "lucide-react";
+import {
+  CheckCircle2,
+  Download,
+  PackageCheck,
+  Play,
+  RefreshCw,
+  RotateCcw,
+  ShieldCheck,
+  Square,
+  Upload,
+} from "lucide-react";
 import { api } from "../api";
+import { CaseSummary } from "../types";
 
-export const RunsView: React.FC = () => {
+interface Props {
+  cases: CaseSummary[];
+  datasetStatus: Record<string, unknown> | null;
+  onDatasetChanged: () => void;
+  onOpenCase: (caseId: string) => void;
+}
+
+export const RunsView: React.FC<Props> = ({
+  cases,
+  datasetStatus,
+  onDatasetChanged,
+  onOpenCase,
+}) => {
   const [runs, setRuns] = useState<Array<Record<string, unknown>>>([]);
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
   const [activeRun, setActiveRun] = useState<Record<string, unknown> | null>(null);
   const [usage, setUsage] = useState<Record<string, unknown> | null>(null);
+
+  const [selectedSampleId, setSelectedSampleId] = useState<string>("case_01");
+  const [selectedScoredId, setSelectedScoredId] = useState<string>("");
+  const [exportToRoot, setExportToRoot] = useState<boolean>(false);
+
+  const [uploadStatus, setUploadStatus] = useState<string>("");
+  const [customCaseIds, setCustomCaseIds] = useState<string[]>([]);
+  const [submittingPkg, setSubmittingPkg] = useState(false);
+  const [pkgResult, setPkgResult] = useState<Record<string, unknown> | null>(null);
+
+  const sampleCases = cases.filter((c) => c.split === "sample");
+  const scoredCases = cases.filter((c) => c.split === "scored");
+
+  useEffect(() => {
+    if (!selectedScoredId && scoredCases.length > 0) {
+      setSelectedScoredId(scoredCases[0].case_id);
+    }
+  }, [scoredCases.length]);
 
   const refresh = () => {
     api.listRuns().then(setRuns).catch(() => {});
@@ -24,9 +65,7 @@ export const RunsView: React.FC = () => {
       api.getRun(activeRunId).then(setActiveRun).catch(() => {});
       refresh();
     };
-    es.onerror = () => {
-      es.close();
-    };
+    es.onerror = () => es.close();
     const timer = setInterval(() => {
       api.getRun(activeRunId).then((r) => {
         setActiveRun(r);
@@ -42,54 +81,265 @@ export const RunsView: React.FC = () => {
     };
   }, [activeRunId]);
 
-  const startRun = async (split: "sample" | "scored", exportToRoot = false) => {
-    const res = await api.createRun({ split, auto_evaluate: true, export_to_root: exportToRoot });
+  const startBatch = async (split: "sample" | "scored" | "custom", ids?: string[]) => {
+    const res = await api.createRun({
+      split,
+      case_ids: ids,
+      auto_evaluate: true,
+      export_to_root: split === "scored" && exportToRoot && !ids,
+    });
     setActiveRunId(res.run_id);
     refresh();
   };
 
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadStatus("Loading CSV...");
+    try {
+      const text = await file.text();
+      const res = await api.uploadRequestsCsv(text);
+      setCustomCaseIds(res.case_ids);
+      onDatasetChanged();
+      setUploadStatus(`Loaded ${res.loaded_count} requests into memory from ${file.name}.`);
+    } catch (err) {
+      setUploadStatus(`Upload error: ${String(err)}`);
+    }
+    e.target.value = "";
+  };
+
+  const handleReloadDataset = async () => {
+    setUploadStatus("Reloading SQLite & CSV dataset...");
+    try {
+      await api.reloadDataset();
+      onDatasetChanged();
+      setUploadStatus("Official dataset reloaded cleanly.");
+    } catch (err) {
+      setUploadStatus(`Reload failed: ${String(err)}`);
+    }
+  };
+
+  const handleRetryFailed = async (runId: string) => {
+    const res = await api.retryFailedRun(runId);
+    const retryRun = res.retry_run as Record<string, unknown> | undefined;
+    if (retryRun?.run_id) {
+      setActiveRunId(String(retryRun.run_id));
+      refresh();
+    } else {
+      setUploadStatus("Zero failed cases to retry in selected run.");
+    }
+  };
+
+  const handlePreparePackage = async () => {
+    setSubmittingPkg(true);
+    try {
+      const res = await api.prepareSubmission();
+      setPkgResult(res);
+    } finally {
+      setSubmittingPkg(false);
+    }
+  };
+
+  const failedRows = ((activeRun?.results_summary as Array<Record<string, unknown>>) || []).filter(
+    (r) => r.verdict !== "PASS"
+  );
+
   return (
     <div className="space-y-6">
       <div className="glass-frosted rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="font-editorial text-3xl font-semibold text-[#141414]">
-            Execution Control Centre &amp; Independent Evaluator
-          </h2>
-          <p className="text-xs sm:text-sm text-[#5A5650]">
-            Execute batch runs with Server-Sent Events progress, independent verification, and CSV export.
+        <div className="space-y-1">
+          <h1 className="font-editorial text-3xl font-bold text-[#FAF9F6]">
+            Data Loader, Execution Control &amp; Independent Evaluator
+          </h1>
+          <p className="text-xs sm:text-sm text-[#9E978D]">
+            Load custom request CSVs, execute single or batch sample/scored runs with live SSE progress, retry
+            failures, export CSVs, and verify submission archives.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
-            onClick={() => startRun("sample", false)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/80 hover:bg-white text-[#141414] text-xs font-medium transition"
+            onClick={() => startBatch("sample")}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full glass-clear hover:bg-white/10 text-[#FAF9F6] text-xs font-medium transition"
           >
-            <Play className="w-3.5 h-3.5 text-[#D97A4A]" /> Run All 37 Samples
+            <Play className="w-3.5 h-3.5 text-[#F9B98A]" /> Run All {sampleCases.length} Samples
           </button>
           <button
-            onClick={() => startRun("scored", false)}
-            className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#141414] text-[#FAF9F6] hover:bg-[#D97A4A] text-xs font-medium transition"
+            onClick={() => startBatch("scored")}
+            className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#F9B98A] text-[#141414] hover:bg-[#FDDCBF] text-xs font-semibold transition"
           >
-            <Play className="w-3.5 h-3.5" /> Run All 500 Scored
+            <Play className="w-3.5 h-3.5" /> Run All {scoredCases.length} Scored
           </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-6 glass-frosted rounded-3xl p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-editorial text-xl font-bold text-[#FAF9F6]">Load &amp; Manage Data</h2>
+            <button
+              onClick={handleReloadDataset}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full glass-clear hover:bg-white/10 text-xs font-medium text-[#FAF9F6] transition"
+            >
+              <RefreshCw className="w-3.5 h-3.5 text-[#F9B98A]" /> Reload Dataset
+            </button>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3 text-xs tabular-nums">
+            <div className="rounded-2xl bg-white/[0.04] p-3">
+              <div className="text-[#9E978D]">Samples</div>
+              <div className="text-lg font-semibold text-[#FAF9F6]">
+                {String(datasetStatus?.sample_cases_count ?? sampleCases.length)}
+              </div>
+            </div>
+            <div className="rounded-2xl bg-white/[0.04] p-3">
+              <div className="text-[#9E978D]">Scored</div>
+              <div className="text-lg font-semibold text-[#FAF9F6]">
+                {String(datasetStatus?.scored_cases_count ?? scoredCases.length)}
+              </div>
+            </div>
+            <div className="rounded-2xl bg-white/[0.04] p-3">
+              <div className="text-[#9E978D]">Custom Loaded</div>
+              <div className="text-lg font-semibold text-[#F9B98A]">
+                {String(datasetStatus?.custom_cases_count ?? customCaseIds.length)}
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-white/[0.04] p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <div className="text-xs font-semibold text-[#FAF9F6]">Import Request CSV</div>
+              <div className="text-[11px] text-[#9E978D]">
+                Upload a CSV following marketing_requests.csv columns
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <label className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F9B98A] text-[#141414] hover:bg-[#FDDCBF] text-xs font-semibold cursor-pointer transition">
+                <Upload className="w-3.5 h-3.5" />
+                <span>Choose CSV</span>
+                <input type="file" accept=".csv" onChange={handleFileUpload} className="hidden" />
+              </label>
+              {customCaseIds.length > 0 && (
+                <button
+                  onClick={() => startBatch("custom", customCaseIds)}
+                  className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-[#63A38E] text-[#141414] text-xs font-semibold"
+                >
+                  <Play className="w-3 h-3" /> Run Custom ({customCaseIds.length})
+                </button>
+              )}
+            </div>
+          </div>
+
+          {uploadStatus && <div className="text-xs text-[#63A38E] font-medium">{uploadStatus}</div>}
+        </div>
+
+        <div className="lg:col-span-6 glass-frosted rounded-3xl p-5 space-y-4">
+          <h2 className="font-editorial text-xl font-bold text-[#FAF9F6]">Targeted Request Runner</h2>
+
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <select
+                value={selectedSampleId}
+                onChange={(e) => setSelectedSampleId(e.target.value)}
+                className="flex-1 px-3.5 py-2 rounded-full bg-[#1C1B19] text-xs text-[#FAF9F6] tabular-nums"
+              >
+                {sampleCases.map((c) => (
+                  <option key={c.case_id} value={c.case_id}>
+                    Sample · {c.case_id} ({c.campaign_id}, ${c.budget_usd})
+                  </option>
+                ))}
+              </select>
+              <button
+                onClick={() => startBatch("custom", [selectedSampleId])}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F9B98A] text-[#141414] hover:bg-[#FDDCBF] text-xs font-semibold transition"
+              >
+                <Play className="w-3 h-3" /> Run Sample
+              </button>
+              <button
+                onClick={() => onOpenCase(selectedSampleId)}
+                className="px-3.5 py-2 rounded-full glass-clear text-xs font-medium text-[#FAF9F6]"
+              >
+                Open
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <select
+                value={selectedScoredId}
+                onChange={(e) => setSelectedScoredId(e.target.value)}
+                className="flex-1 px-3.5 py-2 rounded-full bg-[#1C1B19] text-xs text-[#FAF9F6] tabular-nums"
+              >
+                {scoredCases.map((c) => (
+                  <option key={c.case_id} value={c.case_id}>
+                    Scored · {c.case_id} ({c.campaign_id}, ${c.budget_usd})
+                  </option>
+                ))}
+              </select>
+              <button
+                onClick={() => selectedScoredId && startBatch("custom", [selectedScoredId])}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F9B98A] text-[#141414] hover:bg-[#FDDCBF] text-xs font-semibold transition"
+              >
+                <Play className="w-3 h-3" /> Run Scored
+              </button>
+              <button
+                onClick={() => selectedScoredId && onOpenCase(selectedScoredId)}
+                className="px-3.5 py-2 rounded-full glass-clear text-xs font-medium text-[#FAF9F6]"
+              >
+                Open
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/[0.06] text-xs">
+            <label className="flex items-center gap-2 text-[#9E978D] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={exportToRoot}
+                onChange={(e) => setExportToRoot(e.target.checked)}
+                className="accent-[#F9B98A]"
+              />
+              Export full 500 run to repository root output.csv
+            </label>
+
+            <button
+              onClick={handlePreparePackage}
+              disabled={submittingPkg}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full glass-clear hover:bg-white/10 text-[#FAF9F6] text-xs font-medium transition"
+            >
+              <PackageCheck className="w-3.5 h-3.5 text-[#63A38E]" />
+              {submittingPkg ? "Packaging..." : "Verify & Package code.zip"}
+            </button>
+          </div>
+
+          {pkgResult && (
+            <div className="rounded-2xl bg-[#63A38E]/15 p-3 text-xs text-[#FAF9F6] tabular-nums flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-[#63A38E] shrink-0" />
+              <span>
+                Package ready:{" "}
+                <strong>{String((pkgResult.code_zip as Record<string, unknown>)?.size_mb)} MB</strong> (
+                {String((pkgResult.code_zip as Record<string, unknown>)?.member_count)} files) · output.csv:{" "}
+                <strong>{String((pkgResult.output_csv as Record<string, unknown>)?.row_count)} rows</strong>
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
       {activeRun && (
         <div className="glass-blur-peach rounded-3xl p-5 space-y-3">
-          <div className="flex items-center justify-between text-xs font-mono">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
             <span>
               Run <strong>{String(activeRun.run_id)}</strong> · Status:{" "}
-              <strong className="uppercase text-[#D97A4A]">{String(activeRun.status)}</strong>
+              <strong className="uppercase text-[#F9B98A]">{String(activeRun.status)}</strong>
             </span>
             <span>
               {String(activeRun.completed)} / {String(activeRun.total)} · PASS={String(activeRun.passed)} · FAIL=
               {String(activeRun.failed)}
             </span>
           </div>
-          <div className="w-full h-2 rounded-full bg-white/60 overflow-hidden">
+          <div className="w-full h-2 rounded-full bg-white/[0.1] overflow-hidden">
             <div
-              className="h-full bg-[#D97A4A] transition-all"
+              className="h-full bg-[#F9B98A] transition-all"
               style={{
                 width: `${Math.round(
                   (Number(activeRun.completed || 0) / Math.max(1, Number(activeRun.total || 1))) * 100
@@ -97,11 +347,11 @@ export const RunsView: React.FC = () => {
               }}
             />
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {activeRun.status === "running" && (
               <button
                 onClick={() => api.cancelRun(String(activeRun.run_id))}
-                className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#C94A38]/15 text-[#C94A38] text-xs font-medium"
+                className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#E06C5A]/20 text-[#E06C5A] text-xs font-medium"
               >
                 <Square className="w-3 h-3" /> Cancel
               </button>
@@ -110,28 +360,51 @@ export const RunsView: React.FC = () => {
               <>
                 <button
                   onClick={() => api.evaluateRun(String(activeRun.run_id)).then(refresh)}
-                  className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-white/80 text-[#141414] text-xs font-medium"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full glass-clear text-[#FAF9F6] text-xs font-medium"
                 >
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#3D6B5E]" /> Re-run Evaluator
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#63A38E]" /> Re-run Evaluator
                 </button>
                 <a
                   href={`/api/runs/${String(activeRun.run_id)}/export`}
-                  className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#141414] text-[#FAF9F6] text-xs font-medium"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#F9B98A] text-[#141414] text-xs font-semibold"
                 >
                   <Download className="w-3.5 h-3.5" /> Export CSV
                 </a>
+                {Number(activeRun.failed || 0) > 0 && (
+                  <button
+                    onClick={() => handleRetryFailed(String(activeRun.run_id))}
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#E06C5A] text-white text-xs font-medium"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" /> Retry Failed ({String(activeRun.failed)})
+                  </button>
+                )}
               </>
             )}
           </div>
+
+          {failedRows.length > 0 && (
+            <div className="rounded-2xl bg-white/[0.05] p-3 space-y-1.5 text-xs">
+              <div className="font-semibold text-[#E06C5A]">Failed Cases ({failedRows.length})</div>
+              {failedRows.slice(0, 10).map((fr) => (
+                <button
+                  key={String(fr.case_id)}
+                  onClick={() => onOpenCase(String(fr.case_id))}
+                  className="block w-full text-left hover:underline text-[#FAF9F6]"
+                >
+                  {String(fr.case_id)} · {String(fr.campaign_id)} — {String(fr.verdict)}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-7 glass-frosted rounded-3xl p-5">
-          <h3 className="font-editorial text-2xl font-semibold mb-3 text-[#141414]">
+          <h3 className="font-editorial text-xl font-bold mb-3 text-[#FAF9F6]">
             Run History ({runs.length})
           </h3>
-          <div className="space-y-2.5 max-h-80 overflow-y-auto">
+          <div className="space-y-2.5 max-h-80 overflow-y-auto tabular-nums">
             {runs.map((r) => (
               <div
                 key={String(r.run_id)}
@@ -139,32 +412,54 @@ export const RunsView: React.FC = () => {
                   setActiveRunId(String(r.run_id));
                   api.getRun(String(r.run_id)).then(setActiveRun);
                 }}
-                className="rounded-2xl bg-white/75 hover:bg-white p-3.5 text-xs flex items-center justify-between cursor-pointer transition"
+                className="rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] p-3.5 text-xs flex items-center justify-between cursor-pointer transition"
               >
                 <div>
-                  <div className="font-mono font-semibold text-[#141414]">{String(r.run_id)}</div>
-                  <div className="font-mono text-[11px] text-[#5A5650]">
+                  <div className="font-semibold text-[#FAF9F6]">{String(r.run_id)}</div>
+                  <div className="text-[11px] text-[#9E978D]">
                     split={String(r.split)} · {String(r.completed)}/{String(r.total)} · {String(r.elapsed_s)}s
                   </div>
                 </div>
-                <span className="font-mono text-[11px] px-3 py-1 rounded-full bg-[#3D6B5E]/12 text-[#3D6B5E] font-semibold">
+                <span className="text-[11px] px-3 py-1 rounded-full bg-[#63A38E]/15 text-[#63A38E] font-semibold">
                   PASS {String(r.passed)}/{String(r.total)}
                 </span>
               </div>
             ))}
             {runs.length === 0 && (
-              <p className="text-xs text-[#5A5650]">No UI-launched runs yet. Click a run button above to start.</p>
+              <p className="text-xs text-[#9E978D]">No runs recorded yet. Launch a run above to start.</p>
             )}
           </div>
         </div>
 
         <div className="lg:col-span-5 glass-frosted rounded-3xl p-5 space-y-3">
-          <h3 className="font-editorial text-2xl font-semibold text-[#141414]">
-            Measured Inference &amp; Engine Usage
+          <h3 className="font-editorial text-xl font-bold text-[#FAF9F6]">
+            Measured Engine Usage &amp; Cost
           </h3>
-          <pre className="font-mono text-[11px] bg-white/75 p-4 rounded-2xl overflow-auto max-h-80 text-[#141414]">
-            {usage ? JSON.stringify(usage, null, 2) : "Loading..."}
-          </pre>
+          {usage ? (
+            <div className="space-y-2.5 text-xs tabular-nums">
+              {[
+                ["Calls Executed", String(usage.total_calls ?? 0)],
+                ["Input Tokens", String(usage.total_input_tokens ?? 0)],
+                ["Output Tokens", String(usage.total_output_tokens ?? 0)],
+                ["Avg Latency", `${String(usage.avg_latency_ms ?? 0)} ms`],
+                ["Retries", String(usage.total_retries ?? 0)],
+                ["Measured Inference Cost", `$${Number(usage.total_estimated_cost_usd ?? 0).toFixed(2)}`],
+              ].map(([k, v]) => (
+                <div key={k} className="flex justify-between py-1.5 border-b border-white/[0.06]">
+                  <span className="text-[#9E978D]">{k}</span>
+                  <span className="font-semibold text-[#FAF9F6]">{v}</span>
+                </div>
+              ))}
+              <p className="text-[11px] text-[#9E978D] pt-1">
+                {String(
+                  usage.measurement_note ??
+                    "Executed via deterministic Python, SciPy MILP/LP, and SQLite/FFmpeg/OCR tools."
+                )}
+              </p>
+            </div>
+          ) : (
+            <div className="text-xs text-[#9E978D]">Loading engine telemetry...</div>
+          )}
         </div>
       </div>
     </div>

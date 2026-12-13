@@ -44,16 +44,16 @@ export const EvidenceView: React.FC<Props> = ({ plan, activeSourceId, onSelectSo
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
       <div className="lg:col-span-6 glass-frosted rounded-3xl p-5 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="font-editorial text-xl font-semibold text-[#141414]">
+          <h2 className="font-editorial text-xl font-bold text-[#FAF9F6]">
             Evidence Centre ({refs.length})
           </h2>
           <div className="relative w-52">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-2 text-[#5A5650]" />
+            <Search className="w-3.5 h-3.5 absolute left-3 top-2 text-[#9E978D]" />
             <input
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
               placeholder="Filter source_id..."
-              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-full bg-white/80 text-[#141414]"
+              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-full bg-white/[0.06] text-[#FAF9F6]"
             />
           </div>
         </div>
@@ -63,13 +63,11 @@ export const EvidenceView: React.FC<Props> = ({ plan, activeSourceId, onSelectSo
               key={i}
               onClick={() => handleLookup(r.source_id)}
               className={`w-full text-left rounded-2xl p-3 text-xs transition ${
-                lookupId === r.source_id
-                  ? "bg-[#F9B98A]/30"
-                  : "bg-white/65 hover:bg-white"
+                lookupId === r.source_id ? "bg-[#F9B98A]/20" : "bg-white/[0.04] hover:bg-white/[0.08]"
               }`}
             >
-              <div className="font-mono font-semibold text-[#D97A4A]">{r.source_id}</div>
-              <div className="text-[#5A5650] mt-0.5">{r.detail}</div>
+              <div className="font-semibold text-[#F9B98A]">{r.source_id}</div>
+              <div className="text-[#9E978D] mt-0.5">{r.detail}</div>
             </button>
           ))}
         </div>
@@ -77,8 +75,8 @@ export const EvidenceView: React.FC<Props> = ({ plan, activeSourceId, onSelectSo
 
       <div className="lg:col-span-6 glass-frosted rounded-3xl p-5 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="font-editorial text-xl font-semibold flex items-center gap-2 text-[#141414]">
-            <Database className="w-4 h-4 text-[#D97A4A]" />
+          <h3 className="font-editorial text-xl font-bold flex items-center gap-2 text-[#FAF9F6]">
+            <Database className="w-4 h-4 text-[#F9B98A]" />
             Raw SQLite Source Inspector
           </h3>
           <form
@@ -92,15 +90,15 @@ export const EvidenceView: React.FC<Props> = ({ plan, activeSourceId, onSelectSo
               value={lookupId}
               onChange={(e) => setLookupId(e.target.value)}
               placeholder="e.g. outcome-report_02"
-              className="px-3 py-1 text-xs font-mono rounded-full bg-white/80 text-[#141414]"
+              className="px-3 py-1 text-xs rounded-full bg-white/[0.06] text-[#FAF9F6]"
             />
-            <button className="px-3.5 py-1 rounded-full bg-[#141414] text-[#FAF9F6] text-xs font-medium">
+            <button className="px-3.5 py-1 rounded-full bg-[#F9B98A] text-[#141414] text-xs font-semibold">
               Inspect
             </button>
           </form>
         </div>
 
-        <pre className="font-mono text-xs bg-white/75 p-4 rounded-2xl overflow-auto max-h-[600px] text-[#141414]">
+        <pre className="text-xs bg-white/[0.04] p-4 rounded-2xl overflow-auto max-h-[600px] text-[#FAF9F6]/90">
           {record ? JSON.stringify(record, null, 2) : "Select any evidence citation to inspect the raw SQLite record."}
         </pre>
       </div>

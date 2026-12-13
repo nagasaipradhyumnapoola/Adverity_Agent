@@ -126,6 +126,10 @@ class SettingsUpdateRequest(BaseModel):
     cache_enabled: bool | None = None
 
 
+class CsvUploadRequest(BaseModel):
+    csv_text: str
+
+
 @app.get("/api/health")
 def health() -> dict[str, Any]:
     return {"status": "ok", "service": "adverity-agent", "version": orch.settings.version}
@@ -135,6 +139,7 @@ def health() -> dict[str, Any]:
 def dataset_status() -> dict[str, Any]:
     sample = orch.store.list_requests(split="sample")
     scored = orch.store.list_requests(split="scored")
+    custom = orch.store.list_requests(split="custom")
     campaigns = orch.store.list_campaigns()
     media_assets = orch.creative.media_index.get("assets", {})
     out_csv = REPO_ROOT / "output.csv"
@@ -144,11 +149,30 @@ def dataset_status() -> dict[str, Any]:
         "campaigns_count": len(campaigns),
         "sample_cases_count": len(sample),
         "scored_cases_count": len(scored),
+        "custom_cases_count": len(custom),
         "indexed_media_assets": len(media_assets),
+        "sqlite_databases": orch.store.get_database_inventory(),
         "output_csv_exists": out_csv.exists(),
         "output_csv_valid": csv_val["valid"],
         "output_csv_rows": csv_val["row_count"],
     }
+
+
+@app.post("/api/dataset/reload")
+def reload_dataset() -> dict[str, Any]:
+    counts = orch.store.reload()
+    return {"reloaded": counts, "status": dataset_status()}
+
+
+@app.post("/api/dataset/upload-requests")
+def upload_custom_requests(body: CsvUploadRequest) -> dict[str, Any]:
+    try:
+        ids = orch.store.import_csv_requests(body.csv_text, split="custom")
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid request CSV schema: {exc}")
+    if not ids:
+        raise HTTPException(status_code=400, detail="No valid request rows with case_id found in CSV.")
+    return {"loaded_count": len(ids), "case_ids": ids, "split": "custom"}
 
 
 @app.get("/api/campaigns")
@@ -495,6 +519,37 @@ def evaluate_run_endpoint(run_id: str) -> dict[str, Any]:
             "usage": summary["usage"],
         }
     return summary
+
+
+@app.post("/api/runs/{run_id}/retry-failed")
+async def retry_failed_cases(run_id: str) -> dict[str, Any]:
+    run = RUNS.get(run_id)
+    if not run:
+        raise HTTPException(status_code=404, detail=f"Run not found: {run_id}")
+    failed_ids = [
+        r["case_id"]
+        for r in run.get("results_summary", [])
+        if r.get("verdict") != "PASS" and r.get("case_id")
+    ]
+    if not failed_ids:
+        return {"retried": 0, "message": "Zero failed cases in this run."}
+    new_run = await create_run(
+        CreateRunRequest(split="custom", case_ids=failed_ids, auto_evaluate=True, export_to_root=False)
+    )
+    return {"retried": len(failed_ids), "retry_run": new_run}
+
+
+@app.post("/api/submission/prepare")
+def prepare_submission_package() -> dict[str, Any]:
+    from scripts.package_submission import build_code_zip
+
+    out_csv = REPO_ROOT / "output.csv"
+    csv_val = validate_output_csv(out_csv) if out_csv.exists() else {"valid": False, "row_count": 0}
+    zip_info = build_code_zip()
+    return {
+        "output_csv": {"path": str(out_csv), **csv_val},
+        "code_zip": zip_info,
+    }
 
 
 @app.get("/api/runs/{run_id}/export")

@@ -88,4 +88,15 @@ export const api = {
   getSettings: () => req<Record<string, unknown>>("/api/settings"),
   updateSettings: (body: Record<string, unknown>) =>
     req<Record<string, unknown>>("/api/settings", { method: "POST", body: JSON.stringify(body) }),
+  reloadDataset: () =>
+    req<Record<string, unknown>>("/api/dataset/reload", { method: "POST" }),
+  uploadRequestsCsv: (csv_text: string) =>
+    req<{ loaded_count: number; case_ids: string[]; split: string }>("/api/dataset/upload-requests", {
+      method: "POST",
+      body: JSON.stringify({ csv_text }),
+    }),
+  retryFailedRun: (run_id: string) =>
+    req<Record<string, unknown>>(`/api/runs/${run_id}/retry-failed`, { method: "POST" }),
+  prepareSubmission: () =>
+    req<Record<string, unknown>>("/api/submission/prepare", { method: "POST" }),
 };

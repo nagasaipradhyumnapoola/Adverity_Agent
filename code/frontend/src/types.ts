@@ -1,4 +1,11 @@
-export type NavSection = "overview" | "workspace" | "campaigns" | "backend" | "runs";
+export type NavSection =
+  | "overview"
+  | "dashboard"
+  | "workspace"
+  | "campaigns"
+  | "backend"
+  | "runs"
+  | "settings";
 
 export interface TraceStep {
   step_id: string;
@@ -111,7 +118,7 @@ export interface DecisionPlan {
 }
 
 export interface CaseSummary {
-  split: "sample" | "scored";
+  split: "sample" | "scored" | "custom";
   case_id: string;
   campaign_id: string;
   question: string;

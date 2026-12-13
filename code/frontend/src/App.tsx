@@ -5,7 +5,9 @@ import { CampaignSummary, CaseSummary, DecisionPlan, NavSection } from "./types"
 import { BackendView } from "./views/BackendView";
 import { CampaignsView } from "./views/CampaignsView";
 import { LandingView } from "./views/LandingView";
+import { OverviewView } from "./views/OverviewView";
 import { RunsView } from "./views/RunsView";
+import { SettingsView } from "./views/SettingsView";
 import { WorkspaceView } from "./views/WorkspaceView";
 
 export function App() {
@@ -17,18 +19,22 @@ export function App() {
   const [activePlan, setActivePlan] = useState<DecisionPlan | null>(null);
   const [loadingPlan, setLoadingPlan] = useState(false);
 
-  useEffect(() => {
+  const loadMetadata = () => {
     api.datasetStatus().then(setDatasetStatus).catch(() => {});
     api.campaigns().then(setCampaigns).catch(() => {});
     api
       .cases()
       .then((rows) => {
         setCases(rows);
-        if (rows.length > 0 && !rows.some((r) => r.case_id === "case_01")) {
+        if (rows.length > 0 && !rows.some((r) => r.case_id === selectedCaseId)) {
           setSelectedCaseId(rows[0].case_id);
         }
       })
       .catch(() => {});
+  };
+
+  useEffect(() => {
+    loadMetadata();
   }, []);
 
   useEffect(() => {
@@ -52,6 +58,15 @@ export function App() {
       {section === "overview" && (
         <LandingView datasetStatus={datasetStatus} onOpenAgent={enterAgent} />
       )}
+      {section === "dashboard" && (
+        <OverviewView
+          datasetStatus={datasetStatus}
+          campaigns={campaigns}
+          cases={cases}
+          onOpenCase={(cid) => enterAgent(cid)}
+          onNavigate={setSection}
+        />
+      )}
       {section === "workspace" && (
         <WorkspaceView
           campaigns={campaigns}
@@ -67,14 +82,21 @@ export function App() {
           campaigns={campaigns}
           selectedCaseId={selectedCaseId}
           plan={activePlan}
-          onSelectCase={(cid) => {
-            setSelectedCaseId(cid);
-            setSection("workspace");
-          }}
+          onSelectCase={(cid) => enterAgent(cid)}
         />
       )}
       {section === "backend" && <BackendView activePlan={activePlan} />}
-      {section === "runs" && <RunsView />}
+      {section === "runs" && (
+        <RunsView
+          cases={cases}
+          datasetStatus={datasetStatus}
+          onDatasetChanged={loadMetadata}
+          onOpenCase={(cid) => enterAgent(cid)}
+        />
+      )}
+      {section === "settings" && (
+        <SettingsView datasetStatus={datasetStatus} onDatasetChanged={loadMetadata} />
+      )}
     </Shell>
   );
 }

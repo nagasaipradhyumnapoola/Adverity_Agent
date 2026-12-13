@@ -1,18 +1,18 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: "class",
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       fontFamily: {
-        editorial: ['"Cormorant Garamond"', "Georgia", "serif"],
+        editorial: ['"Libre Baskerville"', '"Cormorant Garamond"', "Georgia", "serif"],
         sans: ['"DM Sans"', "system-ui", "sans-serif"],
-        mono: ['"JetBrains Mono"', "monospace"],
       },
       colors: {
-        canvas: "#FAF9F6",
-        ink: "#141414",
-        charcoal: "#1B1A18",
-        taupe: "#5A5650",
+        canvas: "#141414",
+        charcoal: "#1C1B19",
+        ivory: "#FAF9F6",
+        taupe: "#9E978D",
         peach: {
           100: "#FFF1E5",
           200: "#FDDCBF",
@@ -21,8 +21,8 @@ export default {
           500: "#D97A4A",
         },
         sage: {
-          500: "#3D6B5E",
-          600: "#2E5449",
+          400: "#63A38E",
+          500: "#4D8A76",
         },
       },
     },

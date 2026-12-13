@@ -89,6 +89,72 @@ class EvidenceStore:
             self._ads[ad.ad_id] = ad
         conn.close()
 
+    def reload(self) -> dict[str, int]:
+        """Re-read official CSV requests, campaign briefs, and ad catalog without losing structure."""
+        self._briefs_by_campaign.clear()
+        self._requests_by_id.clear()
+        self._ads.clear()
+        self._load_static()
+        return {
+            "campaigns": len(self._briefs_by_campaign),
+            "requests": len(self._requests_by_id),
+            "ads": len(self._ads),
+        }
+
+    def import_csv_requests(self, csv_text: str, split: str = "custom") -> list[str]:
+        """Parse and load additional marketing requests from user-supplied CSV text in memory."""
+        import io
+
+        loaded_ids: list[str] = []
+        reader = csv.DictReader(io.StringIO(csv_text.lstrip("\ufeff")))
+        for row in reader:
+            cid = (row.get("case_id") or "").strip()
+            if not cid:
+                continue
+            req = MarketingRequest(
+                case_id=cid,
+                campaign_id=row["campaign_id"].strip(),
+                question=row["question"].strip(),
+                as_of=row["as_of"].strip(),
+                decision_deadline=row["decision_deadline"].strip(),
+                budget_usd=float(row["budget_usd"]),
+                objective=row["objective"].strip(),
+                success_event=row["success_event"].strip(),
+                outcome_value_usd=_parse_float(row.get("outcome_value_usd")),
+                incentive_cost_usd=_parse_float(row.get("incentive_cost_usd")),
+                secondary_metric=row["secondary_metric"].strip(),
+                secondary_operator=row["secondary_operator"].strip(),
+                secondary_limit_pct=float(row["secondary_limit_pct"]),
+            )
+            self._requests_by_id[req.case_id] = (req, split)
+            loaded_ids.append(req.case_id)
+        return loaded_ids
+
+    def get_database_inventory(self) -> list[dict[str, Any]]:
+        """Inspect all 8 supplied SQLite databases read-only (tables, rows, size KB)."""
+        inventory: list[dict[str, Any]] = []
+        for db_path in sorted(self.dataset_dir.glob("*.sqlite")):
+            conn = _ro_conn(db_path.name)
+            tables = [
+                r[0]
+                for r in conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+                ).fetchall()
+            ]
+            row_count = 0
+            for t in tables:
+                row_count += int(conn.execute(f'SELECT COUNT(*) FROM "{t}"').fetchone()[0])
+            conn.close()
+            inventory.append(
+                {
+                    "database": db_path.name,
+                    "tables": tables,
+                    "rows": row_count,
+                    "size_kb": round(db_path.stat().st_size / 1024, 1),
+                }
+            )
+        return inventory
+
     def list_requests(self, split: str | None = None) -> list[dict[str, Any]]:
         out = []
         for cid, (req, sp) in self._requests_by_id.items():
@@ -111,8 +177,8 @@ class EvidenceStore:
     def list_campaigns(self) -> list[dict[str, Any]]:
         counts: dict[str, dict[str, int]] = {}
         for _, (req, sp) in self._requests_by_id.items():
-            b = counts.setdefault(req.campaign_id, {"sample": 0, "scored": 0})
-            b[sp] += 1
+            b = counts.setdefault(req.campaign_id, {"sample": 0, "scored": 0, "custom": 0})
+            b[sp] = b.get(sp, 0) + 1
         result = []
         for cid in sorted(self._briefs_by_campaign.keys()):
             brief = self._briefs_by_campaign[cid]

@@ -3,10 +3,12 @@ import { NavSection } from "../types";
 
 const NAV_ITEMS: Array<{ id: NavSection; label: string }> = [
   { id: "overview", label: "Story" },
+  { id: "dashboard", label: "Overview" },
   { id: "workspace", label: "Agent" },
   { id: "campaigns", label: "Campaigns" },
   { id: "backend", label: "Architecture" },
-  { id: "runs", label: "Runs & Eval" },
+  { id: "runs", label: "Runs & Data" },
+  { id: "settings", label: "Settings" },
 ];
 
 interface ShellProps {
@@ -20,30 +22,29 @@ export const Shell: React.FC<ShellProps> = ({
   onSelectSection,
   children,
 }) => {
-  // Landing page renders edge-to-edge with zero top header and only a bottom CTA.
   if (activeSection === "overview") {
-    return <div className="min-h-screen bg-[#FAF9F6] text-[#141414]">{children}</div>;
+    return <div className="min-h-screen bg-[#141414] text-[#FAF9F6]">{children}</div>;
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#141414]">
+    <div className="min-h-screen flex flex-col bg-[#141414] text-[#FAF9F6]">
       <header className="sticky top-0 z-30 glass-frosted">
         <div className="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between gap-6">
           <button
             onClick={() => onSelectSection("overview")}
-            className="flex items-center gap-2.5 group"
+            className="flex items-center gap-2.5 shrink-0"
           >
             <img
               src="/adverity-logo.jpg"
               alt="Adverity Agent"
-              className="w-6 h-6 object-contain rounded-md"
+              className="w-6 h-6 object-contain rounded-md bg-white p-0.5"
             />
-            <span className="font-editorial text-2xl font-semibold tracking-tight text-[#141414]">
+            <span className="font-editorial text-xl font-bold tracking-tight text-[#FAF9F6]">
               Adverity
             </span>
           </button>
 
-          <nav className="flex items-center gap-1 sm:gap-6 overflow-x-auto">
+          <nav className="flex items-center gap-4 sm:gap-6 overflow-x-auto">
             {NAV_ITEMS.map((item) => {
               const active = activeSection === item.id;
               return (
@@ -51,22 +52,20 @@ export const Shell: React.FC<ShellProps> = ({
                   key={item.id}
                   onClick={() => onSelectSection(item.id)}
                   className={`relative py-4 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors ${
-                    active
-                      ? "text-[#141414]"
-                      : "text-[#5A5650] hover:text-[#141414]"
+                    active ? "text-[#FAF9F6]" : "text-[#9E978D] hover:text-[#FAF9F6]"
                   }`}
                 >
                   {item.label}
                   {active && (
-                    <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#D97A4A] rounded-full" />
+                    <span className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#F9B98A] rounded-full" />
                   )}
                 </button>
               );
             })}
           </nav>
 
-          <div className="hidden md:flex items-center gap-2 font-mono text-[11px] text-[#5A5650]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#3D6B5E]" />
+          <div className="hidden lg:flex items-center gap-2 text-xs text-[#9E978D] tabular-nums shrink-0">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#63A38E]" />
             <span>500/500 Verified</span>
           </div>
         </div>

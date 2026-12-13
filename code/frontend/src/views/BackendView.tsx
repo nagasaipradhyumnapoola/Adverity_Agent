@@ -37,15 +37,13 @@ export const BackendView: React.FC<Props> = ({ activePlan }) => {
   return (
     <div className="space-y-8">
       <div className="max-w-2xl space-y-2">
-        <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#D97A4A]">
-          End-to-End Deterministic Architecture
-        </div>
-        <h1 className="font-editorial text-4xl font-semibold text-[#141414]">
+        <div className="text-xs font-medium text-[#F9B98A]">End-to-End Deterministic Architecture</div>
+        <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#FAF9F6]">
           How the Backend Solves All 500 Requests
         </h1>
-        <p className="text-sm text-[#5A5650] leading-relaxed">
-          The website, FastAPI endpoints, and CLI batch runner (<code className="font-mono text-[#141414]">python code/main.py</code>)
-          share one deterministic <code className="font-mono text-[#141414]">AgentOrchestrator</code>. Click any node below to inspect live tool calls.
+        <p className="text-sm text-[#9E978D] leading-relaxed">
+          The website, FastAPI endpoints, and CLI batch runner (<span className="text-[#FAF9F6]">python code/main.py</span>)
+          share one deterministic AgentOrchestrator. Click any node below to inspect live tool calls.
         </p>
       </div>
 
@@ -58,21 +56,19 @@ export const BackendView: React.FC<Props> = ({ activePlan }) => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {STAGES.map((st) => (
           <div key={st.num} className="glass-frosted rounded-3xl p-6 space-y-2">
-            <div className="flex items-center justify-between font-mono text-[11px] text-[#5A5650]">
-              <span className="text-[#D97A4A] font-semibold">STAGE {st.num}</span>
+            <div className="flex items-center justify-between text-xs text-[#9E978D]">
+              <span className="text-[#F9B98A] font-semibold">Stage {st.num}</span>
               <span>{st.file}</span>
             </div>
-            <h3 className="font-editorial text-2xl font-semibold text-[#141414]">{st.name}</h3>
-            <p className="text-xs sm:text-sm text-[#5A5650] leading-relaxed">{st.desc}</p>
+            <h3 className="font-editorial text-xl font-bold text-[#FAF9F6]">{st.name}</h3>
+            <p className="text-xs sm:text-sm text-[#9E978D] leading-relaxed">{st.desc}</p>
           </div>
         ))}
       </div>
 
       <div className="glass-frosted rounded-3xl p-6">
-        <div className="font-mono text-[11px] uppercase tracking-wider text-[#5A5650] mb-3">
-          SQLite Join Keys &amp; Data Flow
-        </div>
-        <pre className="font-mono text-xs leading-relaxed text-[#141414] overflow-x-auto">
+        <div className="text-xs font-medium text-[#9E978D] mb-3">SQLite Join Keys &amp; Data Flow</div>
+        <pre className="text-xs leading-relaxed text-[#FAF9F6]/85 overflow-x-auto tabular-nums">
 {`marketing_requests.csv (case_id, campaign_id, as_of)
   ├── campaign_briefs/*.md   [campaign_id]
   └── case_scopes.sqlite     [case_id -> scope_id, eligible, max_spend_usd]

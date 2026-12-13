@@ -57,7 +57,7 @@ export const AsciiBackdrop: React.FC<AsciiBackdropProps> = ({
     const render = () => {
       t += 0.016;
       ctx.clearRect(0, 0, width, height);
-      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.font = '11px "DM Sans", sans-serif';
       ctx.textBaseline = "middle";
 
       const cols = Math.ceil(width / cellW);
