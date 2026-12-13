@@ -1,0 +1,114 @@
+# Adverity Agent
+
+**Every marketing decision, backed by evidence.**
+
+Autonomous marketing intelligence, root-cause investigation, multimodal creative verification, and constraint-aware capital allocation system built for **HackerRank Orchestrate — December 2026 (*Are the Campaigns Working?*)**.
+
+> **Branding Notice:** Adverity Agent uses an original visual identity created for this challenge and is not affiliated with any external commercial company.
+
+---
+
+## 1. Project Overview & Business Problem
+Marketing agencies face high-stakes capital allocation choices across 30 client campaigns where raw surface metrics (CTR, CPC, or unverified conversion volume) routinely mislead spend:
+- An apparently cheap ad may breach a secondary quality/retention guardrail (e.g., 7-day uninstall rate, return rate, or delivery failure rate).
+- An attractive report may be **pending** or settled **after** the historical `as_of` cutoff.
+- An ad may belong to an **ineligible** scope, a closed market (`max_spend_usd = 0`), or lack **creative clearance** for the reserved placement/video window.
+- A/B test arms may have multiple batches (poolable only when disjoint) or confounded multi-element changes.
+
+Adverity Agent investigates the underlying funnel, creative, financial, and experimental evidence available at `as_of` and translates verified findings into mathematically optimal, constraint-compliant capital allocations.
+
+---
+
+## 2. System Architecture
+
+```text
+Website (React/Vite) / CLI / Batch Runner
+                 |
+              FastAPI
+                 |
+        Agent Orchestrator
+                 |
+      Business Intent Compiler
+                 |
+     Temporal Evidence Engine (read-only SQLite <= as_of)
+                 |
+    +------------+------------+------------+
+    |            |            |            |
+ Funnel       Finance     Creative    Experiment
+Root-Cause    & Stress   (FFmpeg/OCR)  Science
+    |            |            |            |
+    +------------+------------+------------+
+                 |
+   Constraint-Aware Optimizer (SciPy MILP/LP & Exact Blocks)
+                 |
+       Decision Synthesizer
+                 |
+   Independent Evaluator <---> Targeted Repair Loop (<= 2 retries)
+                 |
+     output.csv / Website / Evaluation Reports
+```
+
+### Key Subsystems
+1. **Business Intent Compiler (`code/backend/agent/intent.py`):** Extracts objective (`cost_per_outcome`, `max_confirmed_outcomes`, `net_value`), guardrail operator/limit, discrete/indivisible block rules, dated shared spend caps, per-ad contribution terms, test deadlines, and creative/comparison flags.
+2. **Temporal Evidence Engine (`code/backend/evidence/engine.py`):** Queries all 8 SQLite databases in read-only mode (`mode=ro`), enforcing `delivery_date <= as_of`, latest snapshot `reported_on <= as_of`, `ad_limits` `reported_on <= as_of` AND `effective_on <= as_of`, and excluding unapproved next-cycle revisions.
+3. **Root-Cause & Financial Intelligence (`code/backend/intelligence/funnel.py`, `finance.py`):** Reconstructs customer journeys, aggregates underlying numerator/denominator counts before computing combined rates, computes signed net contribution, cohort headroom, and +1 adverse-event stress tests.
+4. **Multimodal Creative Intelligence (`code/backend/intelligence/creative.py`, `media_inspector.py`):** SHA-256 cached media index built with Pillow (dimensions, brightness, dark/light/color fractions, top-76% crop analysis), FFmpeg (`ffprobe` + timestamped frame extraction over played `video_segment_metrics` windows), and Windows WinRT local OCR (`Windows.Media.Ocr`).
+5. **Experiment Science (`code/backend/intelligence/experiments.py`):** Reconstructs completed A/B comparisons, pools multi-delivery arms only when `assignment_method` confirms disjoint subjects, flags confounded multi-variable tests, and checks proposed test budget + delivery/review timeline feasibility (`start_date + ceil(min_recipients / daily_capacity) + review_days`).
+6. **Constraint-Aware Optimization (`code/backend/optimization/solver.py`):** Uses `scipy.optimize.milp` for continuous LP allocation (respecting total budget, scope caps, per-ad caps, residual scope capacity, and shared caps) and exact search for indivisible full-budget/block alternatives.
+7. **Independent Evaluator & Repair Loop (`code/backend/verification/evaluator.py`, `code/evaluation/evaluator.py`):** Independently re-queries raw SQLite records without trusting agent intermediates, verifying budget reconciliation, eligibility, creative clearances, metric arithmetic, provenance cutoffs, and test feasibility.
+
+---
+
+## 3. Setup & Installation (Windows PowerShell)
+
+```powershell
+cd hackerrank-orchestrate-december26
+python -m pip install -r code/requirements.txt
+```
+
+Optional frontend build (already pre-built into `code/frontend/dist` when Node.js is available):
+```powershell
+cd code/frontend
+npm install
+npm run build
+```
+
+Optional environment configuration: copy `code/.env.example` to `code/.env` (no external LLM key is required for the deterministic engine; set `ADVERITY_ENABLE_LLM=1` and a provider key only if enabling optional LLM synthesis).
+
+---
+
+## 4. Reproducing Scored Output, Evaluation & Website
+
+1. **Generate `output.csv` at repository root + scored traces + evaluation & usage reports (single command):**
+   ```powershell
+   python code/main.py
+   ```
+   Output files generated:
+   - `output.csv` (500 rows, UTF-8, LF, compact JSON)
+   - `code/evaluation/evaluation.md` (500/500 per-case verdicts)
+   - `code/evaluation/usage_report.md` (actual call, token, latency, and cost report)
+   - `code/traces/scored_final_run_plans.json` (full scored execution traces)
+
+2. **Run Independent Evaluator directly:**
+   ```powershell
+   python code/evaluation/main.py --split scored
+   ```
+
+3. **Start the Full-Stack Website & FastAPI Server (`http://127.0.0.1:8000`):**
+   ```powershell
+   python code/main.py --serve
+   ```
+   (For hot-reload frontend dev server on port 5173, run `npm run dev` in `code/frontend/` alongside `--serve`.)
+
+4. **Run Automated Test Suite:**
+   ```powershell
+   python -m pytest code/tests -v
+   ```
+
+---
+
+## 5. Reproducibility, Usage Accounting & Known Limitations
+- **Deterministic Reproducibility:** All numeric calculations, SQLite evidence selection, MILP/LP optimization, creative clearance checks, and CSV serialization are 100% deterministic in Python (`local/deterministic-engine`, `$0.00` token cost).
+- **Optional LLM Nondeterminism:** If `ADVERITY_ENABLE_LLM=1` is enabled with a remote provider, responses are cached by SHA-256 input/config hash in `code/.cache/llm/`, though remote model updates may introduce variance across uncached runs.
+- **Media OCR Dependency:** Local OCR uses Windows `Windows.Media.Ocr.OcrEngine` via PowerShell (`code/scripts/win_ocr.ps1`) and caches results in `code/.cache/media_index.json`; on non-Windows hosts without cached `media_index.json`, OCR falls back to empty text while keeping FFmpeg/Pillow/copy/CTA checks active.
+- **Internal Evaluator Scope:** `evaluation/evaluation.md` reflects internal independent verification against the supplied dataset and rules, not the official external HackerRank judge.

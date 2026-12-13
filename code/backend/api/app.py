@@ -256,6 +256,16 @@ def analyze_creative(body: CreativeAnalyzeRequest) -> dict[str, Any]:
     if not ad:
         raise HTTPException(status_code=404, detail=f"Ad not found: {body.ad_id}")
     vsegs = orch.store.get_video_segments([body.delivery_id], "2099-12-31") if body.delivery_id else []
+    if not vsegs:
+        # Fallback: check any delivery of this ad that has video_segment_metrics
+        from backend.evidence.engine import _ro_conn
+        dconn = _ro_conn("delivery_report.sqlite")
+        dids = [r[0] for r in dconn.execute("SELECT delivery_id FROM delivery_report WHERE ad_id = ?", (body.ad_id,)).fetchall()]
+        dconn.close()
+        all_segs = orch.store.get_video_segments(dids, "2099-12-31")
+        if all_segs:
+            first_did = all_segs[0]["delivery_id"]
+            vsegs = [s for s in all_segs if s["delivery_id"] == first_did]
     win = (
         (min(int(v["segment_start_ms"]) for v in vsegs), max(int(v["segment_end_ms"]) for v in vsegs))
         if vsegs
