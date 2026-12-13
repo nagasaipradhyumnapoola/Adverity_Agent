@@ -56,7 +56,6 @@ export const SettingsView: React.FC<Props> = ({ datasetStatus, onDatasetChanged 
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
-        <p className="text-xs font-medium text-[#F9B98A]">Engine Configuration</p>
         <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#FAF9F6]">
           Settings, Cache &amp; Provider Controls
         </h1>

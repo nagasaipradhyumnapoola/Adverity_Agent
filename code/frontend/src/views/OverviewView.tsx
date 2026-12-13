@@ -38,7 +38,6 @@ export const OverviewView: React.FC<Props> = ({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
-          <p className="text-xs font-medium text-[#F9B98A]">System Overview</p>
           <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#FAF9F6]">
             Dataset, Decisions &amp; Readiness
           </h1>

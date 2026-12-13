@@ -37,7 +37,6 @@ export const BackendView: React.FC<Props> = ({ activePlan }) => {
   return (
     <div className="space-y-8">
       <div className="max-w-2xl space-y-2">
-        <div className="text-xs font-medium text-[#F9B98A]">End-to-End Deterministic Architecture</div>
         <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#FAF9F6]">
           How the Backend Solves All 500 Requests
         </h1>

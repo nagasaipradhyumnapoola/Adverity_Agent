@@ -336,10 +336,6 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
         />
 
         <div className="relative z-10 max-w-5xl w-full mx-auto text-center space-y-7">
-          <p className="text-sm text-[#F9B98A] font-medium">
-            June 5, 2026 — A live marketing allocation investigation
-          </p>
-
           <h1 className="font-editorial text-4xl sm:text-6xl md:text-7xl leading-[1.06] tracking-tight text-[#FAF9F6]">
             A clearer lens for
             <br />
@@ -462,7 +458,6 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
       <section id="ch-dilemma" className="relative py-28 px-6 max-w-6xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-5 lg:sticky lg:top-16 space-y-6 story-reveal">
-            <div className="text-sm font-medium text-[#F9B98A]">Chapter II · Case Study (case_01)</div>
             <h2 className="font-editorial text-4xl sm:text-5xl leading-[1.1] text-[#FAF9F6]">
               Why a spreadsheet would fund the <span className="italic text-[#F9B98A]">wrong city.</span>
             </h2>
@@ -604,7 +599,6 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
 
         <div className="relative z-10 max-w-6xl mx-auto space-y-10">
           <div className="max-w-3xl space-y-4 story-reveal">
-            <div className="text-sm font-medium text-[#F9B98A]">Chapter III · Inside the Investigative Engine</div>
             <h2 className="font-editorial text-4xl sm:text-5xl leading-[1.1] text-[#FAF9F6]">
               Every claim traces to video frames, SQLite timestamps, and{" "}
               <span className="italic text-[#F9B98A]">isolated A/B arms.</span>
@@ -777,7 +771,6 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
         />
         <div className="relative z-10 max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-5 space-y-5 story-reveal">
-            <div className="text-sm font-medium text-[#F9B98A]">Chapter IV · Live SciPy Optimization</div>
             <h2 className="font-editorial text-4xl sm:text-5xl leading-[1.1] text-[#FAF9F6]">
               Explore how real constraints bend every dollar.
             </h2>
@@ -886,7 +879,6 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
       {/* CHAPTER V: ARCHITECTURE & PROOF LEDGER */}
       <section id="ch-proof" className="py-28 px-6 max-w-6xl mx-auto space-y-14">
         <div className="text-center max-w-2xl mx-auto space-y-4 story-reveal">
-          <div className="text-sm font-medium text-[#F9B98A]">Chapter V · Independent Verification Loop</div>
           <h2 className="font-editorial text-4xl sm:text-5xl leading-[1.1] text-[#FAF9F6]">
             Trust nothing without independent recomputation.
           </h2>

@@ -16,7 +16,7 @@
 
 | Provider | Model / Engine | Calls | Input Tokens | Output Tokens | Cached Tokens | Total Tokens | Retries | Avg Latency (ms) | Est. Cost (USD) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| local | `deterministic-engine` | 5000 | 0 | 0 | 0 | 0 | 0 | 3.08 | $0.000000 |
+| local | `deterministic-engine` | 5000 | 0 | 0 | 0 | 0 | 0 | 3.64 | $0.000000 |
 
 ## Pricing Assumptions & Efficiency Notes
 - All numeric calculations, SQLite temporal evidence retrieval, constraint optimization (SciPy MILP/LP), creative media inspection (FFmpeg + Pillow + WinRT OCR), and independent verification execute deterministically in Python (`local/deterministic-engine`, $0.00 token cost).
