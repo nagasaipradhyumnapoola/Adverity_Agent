@@ -146,6 +146,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
     method: string;
   } | null>(null);
   const [simBusy, setSimBusy] = useState(false);
+  const [simError, setSimError] = useState(false);
 
   const rootRef = useRef<HTMLDivElement | null>(null);
 
@@ -157,7 +158,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
         const c = p.candidates.find((x) => x.ad_variant_id === "ad_13" && x.delivery_id);
         if (c?.ad_variant_id) {
           api
-            .analyzeCreative(c.ad_variant_id, c.delivery_id ?? undefined)
+            .analyzeCreative(c.ad_variant_id, c.delivery_id ?? undefined, p.as_of)
             .then((cr) => {
               const segs = (cr.video_segments as Array<Record<string, unknown>>) || [];
               if (segs.length > 0) {
@@ -184,8 +185,11 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
+    setSimLive(null);
+    setSimError(false);
+    setSimBusy(true);
     const timer = setTimeout(() => {
-      setSimBusy(true);
       api
         .optimize({
           case_id: "case_01",
@@ -194,6 +198,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
           secondary_operator: "<=",
         })
         .then((res) => {
+          if (cancelled) return;
           setSimLive({
             allocations: res.simulated.allocations.map((a) => ({
               label: `${a.ad_variant_id} · ${a.scope.scope_id}`,
@@ -205,10 +210,10 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
             method: res.simulated.solver_method,
           });
         })
-        .catch(() => {})
-        .finally(() => setSimBusy(false));
+        .catch(() => { if (!cancelled) setSimError(true); })
+        .finally(() => { if (!cancelled) setSimBusy(false); });
     }, 180);
-    return () => clearTimeout(timer);
+    return () => { cancelled = true; clearTimeout(timer); };
   }, [simBudget, simUninstallMax]);
 
   useEffect(() => {
@@ -253,21 +258,22 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
   };
 
   const chartSeries = useMemo(() => {
-    if (lensMode === "naive") {
-      return [
-        { name: "ad_13 Boston", score: 100 / 6.0, cpo: 6.0, fill: "#FFFFFF" },
-        { name: "ad_13 Seattle", score: 100 / 6.0, cpo: 6.0, fill: "#F5F5F5" },
-        { name: "ad_12 Boston", score: 100 / 9.0, cpo: 9.0, fill: "#A3A3A3" },
-        { name: "ad_12 Seattle", score: 100 / 10.0, cpo: 10.0, fill: "#6B6B6B" },
-      ];
-    }
-    return [
-      { name: "ad_13 Boston", score: 0, cpo: 6.0, fill: "#737373" },
-      { name: "ad_13 Seattle", score: 110, cpo: 6.0, fill: "#E5E5E5" },
-      { name: "ad_12 Boston", score: 55, cpo: 9.0, fill: "#FFFFFF" },
-      { name: "ad_12 Seattle", score: 0, cpo: 10.0, fill: "#6B6B6B" },
-    ];
-  }, [lensMode]);
+    if (!livePlan) return [];
+    return livePlan.candidates.map((candidate) => {
+      const cpo = candidate.primary.value;
+      const allocated = livePlan.allocations.find((a) =>
+        a.ad_variant_id === candidate.ad_variant_id && a.scope.scope_id === candidate.scope_id
+      )?.allocation_usd ?? 0;
+      return {
+        name: candidate.ad_variant_id + " " + (candidate.region || candidate.scope_id),
+        score: lensMode === "naive" ? (cpo && cpo > 0 ? 100 / cpo : 0) : allocated,
+        cpo,
+        fill: allocated ? "#F5F5F5" : "#737373",
+      };
+    });
+  }, [lensMode, livePlan]);
+  const scoredVerification = datasetStatus?.scored_verification as { passed: number; total: number } | undefined;
+
 
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -410,13 +416,13 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
 
           <div className="pt-3 space-y-4">
             <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-xs text-[#A3A3A3] tabular-nums">
-              <span>30 Client Campaigns</span>
+              <span>{String(datasetStatus?.campaigns_count ?? "—")} Client Campaigns</span>
               <span className="text-[#FFFFFF]">·</span>
-              <span>{String(datasetStatus?.scored_cases_count ?? 500)} Scored Decisions</span>
+              <span>{String(datasetStatus?.scored_cases_count ?? "—")} Scored Decisions</span>
               <span className="text-[#FFFFFF]">·</span>
-              <span>37 / 37 Sample Exact</span>
+              <span>{String(datasetStatus?.sample_cases_count ?? "—")} Sample Requests</span>
               <span className="text-[#FFFFFF]">·</span>
-              <span>88 Media Assets Audited</span>
+              <span>{String(datasetStatus?.indexed_media_assets ?? "—")} Media Assets Indexed</span>
             </div>
 
             <button
@@ -764,7 +770,7 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
                 Interactive What-If Sandbox · case_01
               </div>
               <span className="text-xs text-[#A3A3A3]">
-                {simBusy ? "Solving MILP..." : simLive?.method ?? "scipy.optimize.milp"}
+                {simBusy ? "Solving MILP..." : simLive?.method ?? "Awaiting calculation"}
               </span>
             </div>
 
@@ -806,28 +812,26 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
               <div className="rounded-lg bg-white/[0.04] p-4">
                 <div className="text-xs text-[#A3A3A3]">Allocated</div>
                 <div className="font-editorial text-3xl font-bold text-[#F5F5F5] mt-0.5">
-                  ${simBudget - (simLive?.unallocated ?? 15)}
+                  {simLive ? "$" + (simBudget - simLive.unallocated) : "—"}
                 </div>
               </div>
               <div className="rounded-lg bg-white/[0.04] p-4">
                 <div className="text-xs text-[#A3A3A3]">Unallocated</div>
                 <div className="font-editorial text-3xl font-bold text-[#FFFFFF] mt-0.5">
-                  ${simLive?.unallocated ?? 15}
+                  {simLive ? "$" + simLive.unallocated : "—"}
                 </div>
               </div>
               <div className="rounded-lg bg-white/[0.04] p-4">
                 <div className="text-xs text-[#A3A3A3]">Proj. Orders</div>
                 <div className="font-editorial text-3xl font-bold text-[#E5E5E5] mt-0.5">
-                  {simLive?.outcomes ?? 24.4}
+                  {simLive?.outcomes ?? "—"}
                 </div>
               </div>
             </div>
 
             <div className="space-y-2.5 tabular-nums">
-              {(simLive?.allocations ?? [
-                { label: "ad_13 · scope_29", usd: 110 },
-                { label: "ad_12 · scope_110", usd: 55 },
-              ]).map((a) => (
+              {simError && <p role="alert">The simulation could not be loaded.</p>}
+              {(simLive?.allocations ?? []).map((a) => (
                 <div key={a.label} className="space-y-1">
                   <div className="flex justify-between text-xs">
                     <span className="text-[#F5F5F5]">{a.label}</span>
@@ -884,10 +888,9 @@ export const LandingView: React.FC<LandingViewProps> = ({ datasetStatus, onOpenA
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 pt-6 story-reveal tabular-nums">
           {[
-            { val: "37 / 37", lbl: "Sample Request Exact Alignment" },
-            { val: "500 / 500", lbl: "Scored Verifier Pass Rate" },
-            { val: "88", lbl: "Multimodal Creative Assets" },
-            { val: "$0.00", lbl: "Deterministic Zero-Drift Spend" },
+            { val: String(datasetStatus?.sample_cases_count ?? "—"), lbl: "Sample Requests" },
+            { val: scoredVerification ? scoredVerification.passed + " / " + scoredVerification.total : "—", lbl: "Latest Scored Evaluation" },
+            { val: String(datasetStatus?.indexed_media_assets ?? "—"), lbl: "Indexed Creative Assets" },
           ].map((m) => (
             <div key={m.lbl} className="space-y-1">
               <div className="font-editorial text-4xl sm:text-5xl font-bold text-[#F5F5F5]">{m.val}</div>

@@ -5,8 +5,11 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 CODE_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = CODE_DIR.parent
+load_dotenv(CODE_DIR / '.env', override=False, interpolate=False)
 
 
 def _resolve_dataset_dir() -> Path:
@@ -42,7 +45,7 @@ class Settings:
     multimodal_model: str = os.getenv("ADVERITY_MULTIMODAL_MODEL", "claude-sonnet-4-20250514")
     semantic_evaluator_model: str = os.getenv("ADVERITY_EVALUATOR_MODEL", "")
     provider: str = os.getenv("ADVERITY_PROVIDER", "auto")
-    anthropic_api_key: str = os.getenv("ANTHROPIC_API_KEY", "") or os.getenv("ANTHROPIC_AUTH_TOKEN", "")
+    anthropic_api_key: str = os.getenv("ANTHROPIC_API_KEY", "")
     anthropic_base_url: str = os.getenv("ANTHROPIC_BASE_URL", "")
     openai_api_key: str = os.getenv("OPENAI_API_KEY", "")
     openai_base_url: str = os.getenv("OPENAI_BASE_URL", "")
@@ -57,16 +60,15 @@ class Settings:
     cache_enabled: bool = os.getenv("ADVERITY_CACHE_ENABLED", "1") == "1"
     version: str = "1.0.0"
 
-    def _mask_key(self, val: str) -> str | None:
-        if not val:
-            return None
-        return f"••••{val[-4:]}" if len(val) >= 4 else "••••"
-
     def active_mode(self) -> str:
         if not self.enable_llm_synthesis or self.provider == "deterministic":
             return "local/deterministic-engine"
         if self.provider != "auto":
-            return f"{self.provider}/{self.reasoning_model}"
+            configured = {
+                "anthropic": self.anthropic_api_key, "openai": self.openai_api_key,
+                "gemini": self.gemini_api_key, "ollama": self.ollama_base_url,
+            }.get(self.provider)
+            return f"{self.provider}/{self.reasoning_model}" if configured else "local/deterministic-engine"
         if self.anthropic_api_key:
             return f"anthropic/{self.reasoning_model}"
         if self.openai_api_key:
@@ -84,11 +86,8 @@ class Settings:
             "extraction_model": self.extraction_model,
             "multimodal_model": self.multimodal_model,
             "anthropic_configured": bool(self.anthropic_api_key),
-            "anthropic_key_hint": self._mask_key(self.anthropic_api_key),
             "openai_configured": bool(self.openai_api_key),
-            "openai_key_hint": self._mask_key(self.openai_api_key),
             "gemini_configured": bool(self.gemini_api_key),
-            "gemini_key_hint": self._mask_key(self.gemini_api_key),
             "ollama_base_url": self.ollama_base_url,
             "max_concurrency": self.max_concurrency,
             "token_budget": self.token_budget,

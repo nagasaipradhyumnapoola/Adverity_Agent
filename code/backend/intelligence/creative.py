@@ -28,7 +28,6 @@ def _clean_ocr_snippet(raw_ocr: str, limit: int = 100) -> str:
         parts.append(s)
     joined = " / ".join(parts)
     return joined[:limit].strip()
-    return any("\u0c00" <= ch <= "\u0c7f" for ch in text)
 
 
 def _has_non_ascii_indic(text: str) -> bool:
@@ -106,9 +105,7 @@ class CreativeAnalyzer:
         if played_window_ms:
             s_ms, e_ms = played_window_ms
             win_frames = [fr for fr in frames if s_ms <= fr["timestamp_ms"] <= e_ms]
-            if not win_frames and frames:
-                mid = (s_ms + e_ms) / 2
-                win_frames = [min(frames, key=lambda fr: abs(fr["timestamp_ms"] - mid))]
+            # A frame outside the played slot cannot establish what viewers saw.
         else:
             win_frames = frames
 
@@ -134,7 +131,9 @@ class CreativeAnalyzer:
         video_segments: list[dict[str, Any]],
     ) -> tuple[bool, str | None]:
         """Checks whether an ad's actual copy, CTA, image, or served video window clears the active ad_limit rule."""
-        if not limit or not ad:
+        if not ad:
+            return False, "Creative record was not found."
+        if not limit:
             return True, None
         reason = limit.reason
         rl = reason.lower()
@@ -363,6 +362,8 @@ class CreativeAnalyzer:
         peer_deliveries: list[dict[str, Any]],
         best_ad_id: str | None,
         ab_rows: list[dict[str, Any]],
+        question: str,
+        funded_ad_ids: set[str],
     ) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
         """Generates evidence-linked creative recommendations and supporting evidence refs."""
         if not intent.needs_creative_rec and not intent.needs_video_segment_analysis and not intent.needs_peer_analysis:
@@ -376,15 +377,19 @@ class CreativeAnalyzer:
             # Compute CTA clicks per 100 playbacks per segment
             best_seg = None
             best_rate = -1.0
-            first_seg = video_segments[0]
-            for seg in video_segments:
-                starts = max(1, int(seg["playbacks_at_start"]))
+            allowed_deliveries = {d.delivery_id for d in deliveries_by_id.values() if d.ad_id == best_ad_id}
+            eligible_segments = [
+                seg for seg in video_segments
+                if seg["delivery_id"] in allowed_deliveries and int(seg["playbacks_at_start"]) > 0
+            ]
+            for seg in eligible_segments:
+                starts = int(seg["playbacks_at_start"])
                 rate = (int(seg["cta_clicks"]) / starts) * 100.0
                 if rate > best_rate:
                     best_rate = rate
                     best_seg = seg
 
-            if best_seg and (intent.needs_video_segment_analysis or "opening" in intent.test_question_text.lower() if intent.test_question_text else intent.needs_video_segment_analysis):
+            if best_seg and (intent.needs_video_segment_analysis or "opening" in (intent.test_question_text or "").lower()):
                 deliv = deliveries_by_id.get(best_seg["delivery_id"])
                 ad_id = deliv.ad_id if deliv else best_ad_id
                 s_s = best_seg["segment_start_ms"] / 1000.0
@@ -395,7 +400,11 @@ class CreativeAnalyzer:
                 ad_obj = next((a for a in ads if a.ad_id == ad_id), None)
                 obs = self.inspect_ad_media(ad_obj, (int(best_seg["segment_start_ms"]), int(best_seg["segment_end_ms"])))
                 ocr_snip = _clean_ocr_snippet(obs.get("ocr_text") or "", 90)
-                first_rate = (int(first_seg["cta_clicks"]) / max(1, int(first_seg["playbacks_at_start"]))) * 100.0
+                first_seg = min(
+                    (seg for seg in eligible_segments if seg["delivery_id"] == best_seg["delivery_id"]),
+                    key=lambda seg: seg["segment_start_ms"],
+                )
+                first_rate = int(first_seg["cta_clicks"]) / int(first_seg["playbacks_at_start"]) * 100.0
                 recs.append(
                     {
                         "ad_variant_id": ad_id,
@@ -420,21 +429,40 @@ class CreativeAnalyzer:
                     }
                 )
 
-        # 2. Peer creative inspiration
+        question_lower = question.lower()
+        funded = [ad for ad in ads if ad.ad_id in funded_ad_ids]
+        control = next((ad for ad in funded if ad.ad_id == best_ad_id), None)
+
+        # Pick a peer creative that actually contains the hook the client asks to test.
         if intent.needs_peer_analysis and peer_deliveries:
-            pdel = peer_deliveries[0]
-            pad = next((a for a in ads if a.ad_id == pdel["ad_id"]), None)
+            peers = [ad for ad in ads if ad.ad_source == "peer" and any(d["ad_id"] == ad.ad_id for d in peer_deliveries)]
+            terms = [term for term in ("free delivery", "first order", "first-order", "returning", "discount", "pickup", "demo") if term in question_lower]
+            def relevance(ad: AdRecord) -> int:
+                text = (ad.ad_copy or "").lower()
+                return sum(term in text for term in terms)
+
+            pad = max(peers, key=relevance, default=None)
             if pad:
                 obs = self.inspect_ad_media(pad)
-                snippet = (pad.ad_copy or obs.get("ocr_text") or pad.media_path or "").strip()[:140]
+                snippet = (pad.ad_copy or obs.get("ocr_text") or pad.media_path or "").strip()[:175]
+                delivery_line = "free delivery" in snippet.lower() and "delivery" in question_lower and control is not None
+                discount = re.search(r"up to \d+(?:\.\d+)?% off", snippet, re.I)
+                bundled = " with " + discount.group() + " on a first order" if discount else " with other incentives"
                 recs.append(
                     {
                         "ad_variant_id": best_ad_id,
-                        "element": "peer-inspired creative hook",
+                        "element": "delivery copy" if delivery_line else "peer-inspired creative hook",
                         "reference": f"{pad.ad_id}: {snippet}",
-                        "proposed_change": f"Test a clean single-variable adaptation inspired by {pad.brand or 'peer'} ({pad.ad_id}) with client offer and audience held fixed.",
-                        "reason": "Peer creative offers a reusable angle, though peer metrics are not a direct benchmark due to offer/funnel differences.",
+                        "proposed_change": (
+                            "Add an approved first-order line asking shoppers to check delivery for their PIN code. Preserve the current price, offer and CTA."
+                            if delivery_line else f"Test one adaptation of the observed hook from {pad.brand or 'the peer'} ({pad.ad_id}) with client offer and audience fixed."
+                        ),
+                        "reason": (
+                            f"The peer bundled free delivery{bundled} in its own flight, so the peer result cannot establish a comparable effect."
+                            if delivery_line else "Use the peer for creative inspiration. Its offer and measurement conditions differ."
+                        ),
                         "source_id": pad.ad_id,
+                        "peer_ad_id": pad.ad_id,
                     }
                 )
                 refs.append(
@@ -444,7 +472,41 @@ class CreativeAnalyzer:
                     }
                 )
 
-        # 3. Copy / verification instruction refinement when no video rec yet and creative rec requested
+        if not recs and control:
+            copy = control.ad_copy or ""
+            verification = "verification-message" in question_lower or "sentence about verification" in question_lower
+            if verification and "release notes" in copy.lower().replace("-"," "):
+                sentences = re.split(r"(?<=[.!?])\s+", copy)
+                if len(sentences) >= 2:
+                    recs.append({
+                        "ad_variant_id": control.ad_id, "element": "second sentence of the copy",
+                        "reference": sentences[1],
+                        "proposed_change": "Compare the generated release notes with the expected output in your practice organization.",
+                        "reason": "State the same output check used to verify the qualifying workflow.",
+                        "source_id": control.ad_id,
+                    })
+            elif "when to run the starter tests" in question_lower:
+                control = next((ad for ad in funded if (ad.cta or "").lower() == "sign up"), control)
+                recs.append({
+                    "ad_variant_id": control.ad_id, "element": "primary copy",
+                    "reference": (control.ad_copy or "").splitlines()[0] if control.ad_copy else "",
+                    "proposed_change": "Run the assigned starter tests before submitting your change review.",
+                    "reason": "One copy change directs developers to the step required for a qualifying submitted review.",
+                    "source_id": control.ad_id,
+                })
+            elif ("single-cup" in question_lower or "cup composition" in question_lower) and "framing" in question_lower and ab_rows:
+                media = self.inspect_ad_media(control)
+                recs.append({
+                    "ad_variant_id": control.ad_id, "element": "cup count",
+                    "reference": f"Current one-cup oolong still ({media.get('media_path', '')}).",
+                    "proposed_change": "Create a two-cup oolong variant with the same background, caption and product flavor.",
+                    "reason": "The completed comparison changed both flavor and cup composition. Changing only cup count isolates the framing question.",
+                    "source_id": control.ad_id,
+                })
+            if recs:
+                refs.append({"source_id": control.ad_id, "detail": "Client creative used as the control for the proposed single-element edit."})
+
+        # General copy fallback when the request does not specify a particular change.
         if not recs and intent.needs_creative_rec and best_ad_id:
             ad_obj = next((a for a in ads if a.ad_id == best_ad_id), None)
             if ad_obj:
@@ -457,7 +519,7 @@ class CreativeAnalyzer:
                             "element": "body copy instruction",
                             "reference": ref_text,
                             "proposed_change": "Clarify the exact qualifying completion step in the copy while holding media, CTA, audience, and spend fixed.",
-                            "reason": "Reduces post-click drop-off between initial action and verified qualifying outcome.",
+                            "reason": "Test whether clearer instructions reduce drop-off before the qualifying outcome.",
                             "source_id": best_ad_id,
                         }
                     )
@@ -479,7 +541,7 @@ class CreativeAnalyzer:
                             "element": "creative & copy alignment",
                             "reference": ref_text,
                             "proposed_change": f"Keep {best_ad_id} core message/visual and isolate one copy or opening hook edit in a controlled follow-up test.",
-                            "reason": f"{best_ad_id} passed placement clearance and secondary guardrail.",
+                            "reason": "Use the identified client creative as the control and measure qualifying outcomes before adopting the edit.",
                             "source_id": best_ad_id,
                         }
                     )

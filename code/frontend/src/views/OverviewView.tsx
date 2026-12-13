@@ -28,7 +28,7 @@ export const OverviewView: React.FC<Props> = ({
   const sampleCount = cases.filter((c) => c.split === "sample").length;
   const scoredCount = cases.filter((c) => c.split === "scored").length;
   const customCount = cases.filter((c) => c.split === "custom").length;
-  const latestRun = runs[0];
+  const latestRun = runs.find((run) => run.status === "completed" && run.evaluation);
 
   const totalIndependentScenarioBudgets = cases
     .filter((c) => c.split === "scored")
@@ -81,7 +81,7 @@ export const OverviewView: React.FC<Props> = ({
           },
           {
             label: "Verification Standing",
-            value: latestRun ? `${latestRun.passed}/${latestRun.total}` : "500/500",
+            value: latestRun ? `${latestRun.passed}/${latestRun.total}` : "Run an evaluation",
             sub: latestRun ? `Latest run: ${latestRun.run_id}` : "Independent SQLite audit",
           },
         ].map((card) => (

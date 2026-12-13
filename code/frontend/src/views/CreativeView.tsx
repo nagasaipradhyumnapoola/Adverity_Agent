@@ -10,7 +10,7 @@ interface Props {
 
 export const CreativeView: React.FC<Props> = ({ plan }) => {
   const uniqueAds = Array.from(new Set(plan?.candidates.map((c) => c.ad_variant_id) ?? []));
-  const [selectedAd, setSelectedAd] = useState<string>(uniqueAds[0] || "ad_13");
+  const [selectedAd, setSelectedAd] = useState<string>(uniqueAds[0] || "");
   const [analysis, setAnalysis] = useState<Record<string, unknown> | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
@@ -21,10 +21,16 @@ export const CreativeView: React.FC<Props> = ({ plan }) => {
   }, [plan?.case_id]);
 
   useEffect(() => {
-    if (!selectedAd) return;
-    const cand = plan?.candidates.find((c) => c.ad_variant_id === selectedAd);
-    api.analyzeCreative(selectedAd, cand?.delivery_id ?? undefined).then(setAnalysis).catch(() => {});
-  }, [selectedAd, plan?.case_id]);
+    if (!selectedAd || !plan) return;
+    const cand = plan.candidates.find((c) => c.ad_variant_id === selectedAd);
+    if (!cand) return;
+    let cancelled = false;
+    setAnalysis(null);
+    api.analyzeCreative(selectedAd, cand.delivery_id ?? undefined, plan.as_of)
+      .then((data) => { if (!cancelled) setAnalysis(data); })
+      .catch(() => { if (!cancelled) setAnalysis(null); });
+    return () => { cancelled = true; };
+  }, [selectedAd, plan]);
 
   const obs = (analysis?.observation as Record<string, unknown>) || {};
   const ad = (analysis?.ad as Record<string, unknown>) || {};

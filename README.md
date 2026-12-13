@@ -1,3 +1,43 @@
+# Adverity Agent
+
+Adverity Agent turns campaign evidence into budget recommendations for HackerRank Orchestrate's December 2026 challenge, *Are the Campaigns Working?*. The FastAPI backend reads dated SQLite records, checks placement and creative restrictions, reconstructs A/B comparisons, and allocates only supported spend. The React workspace lets reviewers inspect source records, play creative footage, and run budget or experiment scenarios.
+
+## Run the project
+
+From the repository root, use Python 3.11 or newer and install FFmpeg and FFprobe for video inspection.
+
+```powershell
+python -m pip install -r code/requirements.txt
+python code/main.py
+```
+
+The scored run processes all 500 requests and writes `output.csv`, evaluation and usage reports, and execution traces. For a quick sample run and the test suite:
+
+```powershell
+python code/main.py --split sample --out sample_output_run.csv
+python -m pytest code/tests -v
+```
+
+To open the browser workspace, install Node.js and run:
+
+```powershell
+npm --prefix code/frontend ci
+npm --prefix code/frontend run build
+python code/main.py --serve
+```
+
+Open [the local workspace](http://127.0.0.1:8000).
+
+## Verification and reproducibility
+
+The audited build matched all 37 official sample allocations and unallocated balances. Independent checks covered all 500 scored rows. The backend passed 15 tests and Chrome passed 16 browser checks. The scored pipeline used deterministic tools and made zero model calls.
+
+Creative clearances can depend on Windows WinRT OCR. In the clean extraction tested without OCR text, five scored allocations differed from the run that used the verified media observations.
+
+See the [solution README](code/README.md), [evaluation report](code/evaluation/evaluation.md), and [usage report](code/evaluation/usage_report.md). Use the [submission guide](SUBMISSION.md) to generate the local upload files.
+
+---
+
 # HackerRank Orchestrate - December 2026
 
 ## Are the Campaigns Working?

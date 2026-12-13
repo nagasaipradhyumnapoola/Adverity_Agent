@@ -21,7 +21,7 @@ REQUIRED_HEADER = [
 
 
 def _compact_json(obj: list[Any]) -> str:
-    return json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
+    return json.dumps(obj, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
 
 
 def _clean_num(val: float) -> int | float:
@@ -57,10 +57,12 @@ def validate_output_csv(csv_path: Path, expected_case_ids: list[str] | None = No
         return {"valid": False, "errors": [f"Missing file: {csv_path}"], "row_count": 0}
 
     raw_bytes = csv_path.read_bytes()
-    if b"\r\n" in raw_bytes:
-        errors.append("CSV contains CRLF line endings; LF required.")
-
-    text = raw_bytes.decode("utf-8")
+    if b"\r" in raw_bytes or not raw_bytes.endswith(b"\n"):
+        errors.append("CSV line endings must use LF.")
+    try:
+        text = raw_bytes.decode("utf-8")
+    except UnicodeDecodeError:
+        return {"valid": False, "errors": ["CSV must use UTF-8."], "row_count": 0}
     lines = text.splitlines()
     with csv_path.open("r", encoding="utf-8", newline="") as f:
         reader = csv.reader(f)
@@ -87,8 +89,10 @@ def validate_output_csv(csv_path: Path, expected_case_ids: list[str] | None = No
                 errors.append(f"{cid} col {REQUIRED_HEADER[jcol]} contains newline")
             try:
                 parsed = json.loads(cell)
-                if not isinstance(parsed, list):
-                    errors.append(f"{cid} col {REQUIRED_HEADER[jcol]} is not a JSON array")
+                if not isinstance(parsed, list) or any(not isinstance(item, dict) for item in parsed):
+                    errors.append(f"{cid} col {REQUIRED_HEADER[jcol]} must be an array of objects")
+                elif cell != _compact_json(parsed):
+                    errors.append(f"{cid} col {REQUIRED_HEADER[jcol]} must use compact non-NaN JSON")
             except Exception as exc:
                 errors.append(f"{cid} col {REQUIRED_HEADER[jcol]} invalid JSON: {exc}")
 

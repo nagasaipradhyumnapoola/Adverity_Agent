@@ -145,9 +145,9 @@ class UsageTracker:
             "by_model": list(by_model.values()),
         }
 
-    def save(self, path: Path) -> None:
+    def save(self, path: Path, *, run_id: str | None = None) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(
-            json.dumps([asdict(e) for e in self.events], indent=2),
+            json.dumps([asdict(e) for e in self.events if run_id is None or e.run_id == run_id], indent=2),
             encoding="utf-8",
         )

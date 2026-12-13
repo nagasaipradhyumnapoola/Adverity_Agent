@@ -22,7 +22,7 @@ def main() -> None:
     orch = AgentOrchestrator()
     reqs = orch.store.list_requests(split=args.split)
     plans = [orch.solve_case(r["case_id"], run_id=args.run_id) for r in reqs]
-    summary = evaluate_plans(plans, orch, run_id=args.run_id, write_reports=(args.split == "scored"))
+    summary = evaluate_plans(plans, orch, run_id=args.run_id, write_reports=False)
     print(
         f"Evaluated {summary['total_cases']} {args.split} cases: "
         f"PASS={summary['passed']} ({summary['pass_rate_pct']}%), FAIL={summary['failed']}"

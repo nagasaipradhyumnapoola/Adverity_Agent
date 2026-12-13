@@ -140,8 +140,8 @@ def compile_intent(req: MarketingRequest, brief_text: str = "") -> BusinessInten
     test_deadline = None
     for sent in re.split(r"(?<=[.!?])\s+", q):
         sl = sent.lower()
-        if any(k in sl for k in ["result deadline", "deadline", "by ", "before ", "in time", "cannot be met", "result date", "meet the"]):
-            if any(k in sl for k in ["test", "result", "experiment", "comparison", "slot", "settle"]):
+        if any(k in sl for k in ["result deadline", "deadline", "by ", "before ", "in time", "cannot be met", "result date", "meet the", "review is on", "readout"]):
+            if any(k in sl for k in ["test", "result", "experiment", "comparison", "slot", "settle", "review is on", "readout"]):
                 d = parse_date_mention(sent, as_of_year)
                 if d:
                     test_deadline = d
@@ -191,7 +191,7 @@ def compile_intent(req: MarketingRequest, brief_text: str = "") -> BusinessInten
     ql_cleaned = re.sub(r"\b(stress-test|stress\s+test|test\s+drive|test-mode|starter\s+tests|test\s+whether\s+a\s+second)\b", "", ql)
     needs_proposed_ab = bool(
         re.search(
-            r"\b(propose|follow-up|follow\s+up|a/b|experiment|testable|future\s+test|would\s+you\s+test|opening-shot\s+test|copy\s+test|delivery-message\s+test|model-check\s+opening\s+test|price\s+the\s+test|draft\s+.*?\btest\b|sketch\s+.*?\btest\b|test\s+next|test\s+later|test\s+the\s+(?:second|pickup|opening|delivery|framing|sentence))\b",
+            r"\b(propose|follow-up|follow\s+up|a/b|experiment|rerun|different assignment|testable|future\s+test|would\s+you\s+test|opening-shot\s+test|copy\s+test|delivery-message\s+test|model-check\s+opening\s+test|price\s+the\s+test|draft\s+.*?\btest\b|sketch\s+.*?\btest\b|test\s+next|test\s+later|test\s+the\s+(?:second|pickup|opening|delivery|framing|sentence))\b",
             ql_cleaned,
         )
     )

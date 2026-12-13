@@ -9,7 +9,7 @@ from typing import Any
 import httpx
 
 from backend.config import CACHE_DIR, Settings, get_settings
-from backend.providers.usage import UsageTracker
+from backend.providers.usage import MODEL_PRICING_PER_1M, UsageTracker
 
 
 class ModelProvider:
@@ -22,13 +22,11 @@ class ModelProvider:
         self.cache_dir.mkdir(parents=True, exist_ok=True)
 
     def detect_available_provider(self) -> tuple[str, str] | None:
-        """Returns (provider_name, model_name) only if credentials/endpoint are actually usable."""
+        """Choose a configured remote provider or discover a running local Ollama model."""
         if not self.settings.enable_llm_synthesis or self.settings.provider == "deterministic":
             return None
         pref = (self.settings.provider or "auto").lower()
-        if pref in ("auto", "anthropic") and self.settings.anthropic_api_key and (
-            not self.settings.anthropic_base_url or "localhost" not in self.settings.anthropic_base_url
-        ):
+        if pref in ("auto", "anthropic") and self.settings.anthropic_api_key:
             return ("anthropic", self.settings.reasoning_model)
         if pref in ("auto", "openai") and self.settings.openai_api_key:
             return ("openai", self.settings.reasoning_model)
@@ -41,7 +39,8 @@ class ModelProvider:
                 if r.status_code == 200:
                     models = [m.get("name") for m in r.json().get("models", [])]
                     if models:
-                        return ("ollama", models[0])
+                        chosen = self.settings.reasoning_model
+                        return ("ollama", chosen if chosen in models else models[0])
             except Exception:
                 pass
         return None
@@ -84,10 +83,27 @@ class ModelProvider:
             )
             return cached.get("payload")
 
+        max_output_tokens = 96
+        input_upper_bound = len((system_prompt + user_prompt).encode("utf-8")) + 64
+        if provider == "ollama":
+            input_rate, output_rate = 0.0, 0.0
+        else:
+            if chosen_model not in MODEL_PRICING_PER_1M:
+                return None
+            input_rate, output_rate = MODEL_PRICING_PER_1M[chosen_model]
+        usage_so_far = self.usage.summarize()
+        estimated_call_cost = (input_upper_bound * input_rate + max_output_tokens * output_rate) / 1e6
+        estimated_call_tokens = input_upper_bound + max_output_tokens
+        if (usage_so_far["total_tokens"] + estimated_call_tokens > self.settings.token_budget
+                or (provider != "ollama" and usage_so_far["estimated_total_cost_usd"] + estimated_call_cost > self.settings.cost_budget_usd)):
+            return None
+
         t0 = time.perf_counter()
         retries = 0
         last_err: str | None = None
-        for attempt in range(self.settings.max_retries + 1):
+        # Avoid multiplying worst-case usage when an external provider times out after accepting a request.
+        attempts = self.settings.max_retries + 1 if provider == "ollama" else 1
+        for attempt in range(attempts):
             try:
                 if provider == "anthropic":
                     import anthropic
@@ -96,10 +112,11 @@ class ModelProvider:
                         api_key=self.settings.anthropic_api_key,
                         base_url=self.settings.anthropic_base_url or None,
                         timeout=self.settings.request_timeout_s,
+                        max_retries=0,
                     )
                     resp = client.messages.create(
                         model=chosen_model,
-                        max_tokens=1024,
+                        max_tokens=max_output_tokens,
                         system=system_prompt,
                         messages=[{"role": "user", "content": user_prompt}],
                     )
@@ -113,6 +130,7 @@ class ModelProvider:
                         api_key=self.settings.openai_api_key,
                         base_url=self.settings.openai_base_url or None,
                         timeout=self.settings.request_timeout_s,
+                        max_retries=0,
                     )
                     resp = client.chat.completions.create(
                         model=chosen_model,
@@ -121,13 +139,31 @@ class ModelProvider:
                             {"role": "user", "content": user_prompt},
                         ],
                         response_format={"type": "json_object"},
+                        max_completion_tokens=max_output_tokens,
                     )
                     text = resp.choices[0].message.content or "{}"
                     in_tok = getattr(resp.usage, "prompt_tokens", 0)
                     out_tok = getattr(resp.usage, "completion_tokens", 0)
+                elif provider == "gemini":
+                    response = httpx.post(
+                        f"https://generativelanguage.googleapis.com/v1beta/models/{chosen_model}:generateContent",
+                        headers={"x-goog-api-key": self.settings.gemini_api_key},
+                        json={
+                            "systemInstruction": {"parts": [{"text": system_prompt}]},
+                            "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+                            "generationConfig": {"responseMimeType": "application/json", "maxOutputTokens": max_output_tokens},
+                        },
+                        timeout=self.settings.request_timeout_s,
+                    )
+                    response.raise_for_status()
+                    data = response.json()
+                    text = data["candidates"][0]["content"]["parts"][0]["text"]
+                    usage = data.get("usageMetadata", {})
+                    in_tok = int(usage.get("promptTokenCount", 0))
+                    out_tok = int(usage.get("candidatesTokenCount", 0)) + int(usage.get("thoughtsTokenCount", 0))
                 else:
                     r = httpx.post(
-                        f"{self.settings.ollama_base_url}/api/chat",
+                        f"{self.settings.ollama_base_url.rstrip('/')}/api/chat",
                         json={
                             "model": chosen_model,
                             "messages": [
@@ -136,6 +172,7 @@ class ModelProvider:
                             ],
                             "stream": False,
                             "format": "json",
+                            "options": {"num_predict": max_output_tokens},
                         },
                         timeout=self.settings.request_timeout_s,
                     )
@@ -145,7 +182,6 @@ class ModelProvider:
                     in_tok = int(data.get("prompt_eval_count", 0))
                     out_tok = int(data.get("eval_count", 0))
 
-                payload = json.loads(text)
                 latency = (time.perf_counter() - t0) * 1000.0
                 self.usage.record(
                     run_id=run_id,
@@ -156,7 +192,14 @@ class ModelProvider:
                     output_tokens=out_tok,
                     latency_ms=latency,
                     retries=retries,
+                    calls=attempt + 1,
                 )
+                try:
+                    payload = json.loads(text)
+                except ValueError:
+                    return None
+                if not isinstance(payload, dict):
+                    return None
                 if self.settings.cache_enabled:
                     cache_file.write_text(
                         json.dumps({"input_tokens": in_tok, "output_tokens": out_tok, "payload": payload}),
@@ -164,9 +207,10 @@ class ModelProvider:
                     )
                 return payload
             except Exception as exc:
-                last_err = str(exc)
-                retries += 1
-                time.sleep(0.25 * (2**attempt))
+                last_err = type(exc).__name__
+                if attempt + 1 < attempts:
+                    retries += 1
+                    time.sleep(0.25 * (2**attempt))
 
         self.usage.record(
             run_id=run_id,
@@ -175,6 +219,8 @@ class ModelProvider:
             model=chosen_model,
             latency_ms=(time.perf_counter() - t0) * 1000.0,
             retries=retries,
+            calls=attempts,
+            measured=False,
             error=last_err,
         )
         return None

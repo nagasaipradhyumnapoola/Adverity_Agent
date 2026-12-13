@@ -11,8 +11,6 @@ export const SettingsView: React.FC<Props> = ({ datasetStatus, onDatasetChanged 
   const [settings, setSettings] = useState<Record<string, unknown> | null>(null);
   const [provider, setProvider] = useState<string>("auto");
   const [reasoningModel, setReasoningModel] = useState<string>("claude-sonnet-4-20250514");
-  const [extractionModel, setExtractionModel] = useState<string>("claude-haiku-4-5-20251001");
-  const [multimodalModel, setMultimodalModel] = useState<string>("claude-sonnet-4-20250514");
   const [ollamaUrl, setOllamaUrl] = useState<string>("http://localhost:11434");
 
   const [anthropicKey, setAnthropicKey] = useState<string>("");
@@ -20,7 +18,6 @@ export const SettingsView: React.FC<Props> = ({ datasetStatus, onDatasetChanged 
   const [geminiKey, setGeminiKey] = useState<string>("");
   const [persistEnv, setPersistEnv] = useState<boolean>(false);
 
-  const [concurrency, setConcurrency] = useState<number>(8);
   const [tokenBudget, setTokenBudget] = useState<number>(5000000);
   const [costBudget, setCostBudget] = useState<number>(25.0);
   const [cacheEnabled, setCacheEnabled] = useState<boolean>(true);
@@ -34,10 +31,7 @@ export const SettingsView: React.FC<Props> = ({ datasetStatus, onDatasetChanged 
     setSettings(s);
     if (typeof s.provider_mode === "string") setProvider(s.provider_mode);
     if (typeof s.reasoning_model === "string") setReasoningModel(s.reasoning_model);
-    if (typeof s.extraction_model === "string") setExtractionModel(s.extraction_model);
-    if (typeof s.multimodal_model === "string") setMultimodalModel(s.multimodal_model);
     if (typeof s.ollama_base_url === "string") setOllamaUrl(s.ollama_base_url);
-    if (typeof s.max_concurrency === "number") setConcurrency(s.max_concurrency);
     if (typeof s.token_budget === "number") setTokenBudget(s.token_budget);
     if (typeof s.cost_budget_usd === "number") setCostBudget(s.cost_budget_usd);
     if (typeof s.cache_enabled === "boolean") setCacheEnabled(s.cache_enabled);
@@ -55,13 +49,10 @@ export const SettingsView: React.FC<Props> = ({ datasetStatus, onDatasetChanged 
       const updated = await api.updateSettings({
         provider,
         reasoning_model: reasoningModel,
-        extraction_model: extractionModel,
-        multimodal_model: multimodalModel,
         ollama_base_url: ollamaUrl,
         anthropic_api_key: anthropicKey || undefined,
         openai_api_key: openaiKey || undefined,
         gemini_api_key: geminiKey || undefined,
-        max_concurrency: concurrency,
         token_budget: tokenBudget,
         cost_budget_usd: costBudget,
         cache_enabled: cacheEnabled,
@@ -78,6 +69,8 @@ export const SettingsView: React.FC<Props> = ({ datasetStatus, onDatasetChanged 
           ? "Runtime settings & API keys saved server-side (and written to untracked local .env)."
           : "Runtime settings & API keys updated cleanly in server memory."
       );
+    } catch (error) {
+      setNotice(String(error));
     } finally {
       setSaving(false);
     }
@@ -119,8 +112,7 @@ export const SettingsView: React.FC<Props> = ({ datasetStatus, onDatasetChanged 
           Settings, API Keys &amp; Provider Controls
         </h1>
         <p className="text-sm text-[#A3A3A3] mt-1">
-          Configure provider API keys, model IDs, concurrency bounds, and dataset caching. API keys stay strictly
-          server-side, are masked on return, and are excluded from browser storage, Git, and submission zips.
+          Configure the optional model used to route workspace follow-up questions. Scored runs use the local engine. The server returns key status only.
         </p>
       </div>
 
@@ -163,23 +155,9 @@ export const SettingsView: React.FC<Props> = ({ datasetStatus, onDatasetChanged 
               />
             </label>
 
-            <label className="space-y-1">
-              <span className="text-[#A3A3A3] font-medium">Extraction Model</span>
-              <input
-                value={extractionModel}
-                onChange={(e) => setExtractionModel(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-[#161616] text-[#F5F5F5]"
-              />
-            </label>
 
-            <label className="space-y-1">
-              <span className="text-[#A3A3A3] font-medium">Multimodal Model</span>
-              <input
-                value={multimodalModel}
-                onChange={(e) => setMultimodalModel(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-[#161616] text-[#F5F5F5]"
-              />
-            </label>
+
+
           </div>
 
           {/* Password-masked API key inputs (cleared immediately after submit) */}
@@ -294,22 +272,10 @@ export const SettingsView: React.FC<Props> = ({ datasetStatus, onDatasetChanged 
         <div className="lg:col-span-5 space-y-5">
           <div className="glass-frosted rounded-xl p-6 space-y-4">
             <h2 className="font-editorial text-xl font-bold text-[#F5F5F5]">
-              Concurrency, Budgets &amp; Cache
+              Model Budgets &amp; Cache
             </h2>
 
-            <label className="block space-y-1.5 text-xs">
-              <span className="text-[#A3A3A3] font-medium">
-                Maximum Worker Concurrency: <strong className="text-[#F5F5F5] tabular-nums">{concurrency}</strong>
-              </span>
-              <input
-                type="range"
-                min={1}
-                max={32}
-                value={concurrency}
-                onChange={(e) => setConcurrency(Number(e.target.value))}
-                className="w-full accent-white"
-              />
-            </label>
+
 
             <div className="grid grid-cols-2 gap-3 text-xs tabular-nums">
               <label className="space-y-1">
@@ -335,8 +301,8 @@ export const SettingsView: React.FC<Props> = ({ datasetStatus, onDatasetChanged 
 
             <label className="flex items-center justify-between text-xs py-1">
               <div>
-                <div className="font-medium text-[#F5F5F5]">Content-Addressed Media &amp; Plan Cache</div>
-                <div className="text-[#A3A3A3]">Reuse SHA-256 creative observations across cases</div>
+                <div className="font-medium text-[#F5F5F5]">Provider Response Cache</div>
+                <div className="text-[#A3A3A3]">Reuse responses to identical model requests</div>
               </div>
               <input
                 type="checkbox"

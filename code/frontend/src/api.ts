@@ -59,10 +59,10 @@ export const api = {
       method: "POST",
       body: JSON.stringify(body),
     }),
-  analyzeCreative: (ad_id: string, delivery_id?: string) =>
+  analyzeCreative: (ad_id: string, delivery_id?: string, as_of?: string) =>
     req<Record<string, unknown>>("/api/creatives/analyze", {
       method: "POST",
-      body: JSON.stringify({ ad_id, delivery_id }),
+      body: JSON.stringify({ ad_id, delivery_id, as_of }),
     }),
   designExperiment: (body: {
     case_id: string;

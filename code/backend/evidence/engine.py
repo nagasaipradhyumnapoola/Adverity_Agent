@@ -4,6 +4,7 @@ from __future__ import annotations
 import csv
 import re
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 
@@ -20,13 +21,6 @@ from backend.schemas.models import (
 )
 
 
-def _ro_conn(db_name: str) -> sqlite3.Connection:
-    db_path = DATASET_DIR / db_name
-    conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
-    conn.row_factory = sqlite3.Row
-    return conn
-
-
 def _parse_float(val: str | None) -> float | None:
     if val is None or val == "":
         return None
@@ -37,11 +31,19 @@ class EvidenceStore:
     """Thread-safe read-only loader & temporal query engine over the official dataset."""
 
     def __init__(self, dataset_dir: Path | None = None) -> None:
-        self.dataset_dir = dataset_dir or DATASET_DIR
+        self.dataset_dir = (dataset_dir or DATASET_DIR).resolve()
         self._briefs_by_campaign: dict[str, dict[str, str]] = {}
         self._requests_by_id: dict[str, tuple[MarketingRequest, str]] = {}
         self._ads: dict[str, AdRecord] = {}
         self._load_static()
+
+    def connection(self, db_name: str):
+        return closing(self._open_database(db_name))
+
+    def _open_database(self, db_name: str) -> sqlite3.Connection:
+        conn = sqlite3.connect((self.dataset_dir / db_name).as_uri() + "?mode=ro", uri=True)
+        conn.row_factory = sqlite3.Row
+        return conn
 
     def _load_static(self) -> None:
         # Load campaign briefs
@@ -83,7 +85,7 @@ class EvidenceStore:
                     self._requests_by_id[req.case_id] = (req, split)
 
         # Load ads catalog
-        conn = _ro_conn("ads.sqlite")
+        conn = self._open_database("ads.sqlite")
         for r in conn.execute("SELECT * FROM ads").fetchall():
             ad = AdRecord(**dict(r))
             self._ads[ad.ad_id] = ad
@@ -105,12 +107,14 @@ class EvidenceStore:
         """Parse and load additional marketing requests from user-supplied CSV text in memory."""
         import io
 
-        loaded_ids: list[str] = []
+        staged: dict[str, tuple[MarketingRequest, str]] = {}
         reader = csv.DictReader(io.StringIO(csv_text.lstrip("\ufeff")))
         for row in reader:
             cid = (row.get("case_id") or "").strip()
             if not cid:
                 continue
+            if cid in staged or (cid in self._requests_by_id and self._requests_by_id[cid][1] != "custom"):
+                raise ValueError(f"Duplicate or reserved case ID: {cid}")
             req = MarketingRequest(
                 case_id=cid,
                 campaign_id=row["campaign_id"].strip(),
@@ -126,15 +130,15 @@ class EvidenceStore:
                 secondary_operator=row["secondary_operator"].strip(),
                 secondary_limit_pct=float(row["secondary_limit_pct"]),
             )
-            self._requests_by_id[req.case_id] = (req, split)
-            loaded_ids.append(req.case_id)
-        return loaded_ids
+            staged[req.case_id] = (req, split)
+        self._requests_by_id.update(staged)
+        return list(staged)
 
     def get_database_inventory(self) -> list[dict[str, Any]]:
         """Inspect all 8 supplied SQLite databases read-only (tables, rows, size KB)."""
         inventory: list[dict[str, Any]] = []
         for db_path in sorted(self.dataset_dir.glob("*.sqlite")):
-            conn = _ro_conn(db_path.name)
+            conn = self._open_database(db_path.name)
             tables = [
                 r[0]
                 for r in conn.execute(
@@ -207,7 +211,7 @@ class EvidenceStore:
         ]
 
     def get_case_scopes(self, case_id: str) -> list[ScopeRecord]:
-        conn = _ro_conn("case_scopes.sqlite")
+        conn = self._open_database("case_scopes.sqlite")
         rows = [
             ScopeRecord(**dict(r))
             for r in conn.execute("SELECT * FROM case_scopes WHERE case_id = ?", (case_id,)).fetchall()
@@ -216,7 +220,7 @@ class EvidenceStore:
         return rows
 
     def get_scope(self, scope_id: str) -> ScopeRecord | None:
-        conn = _ro_conn("case_scopes.sqlite")
+        conn = self._open_database("case_scopes.sqlite")
         row = conn.execute("SELECT * FROM case_scopes WHERE scope_id = ?", (scope_id,)).fetchone()
         conn.close()
         return ScopeRecord(**dict(row)) if row else None
@@ -226,7 +230,7 @@ class EvidenceStore:
     ) -> list[DeliveryRecord]:
         if not scope_ids:
             return []
-        conn = _ro_conn("delivery_report.sqlite")
+        conn = self._open_database("delivery_report.sqlite")
         ph = ",".join("?" * len(scope_ids))
         rows = [
             DeliveryRecord(**dict(r))
@@ -239,7 +243,7 @@ class EvidenceStore:
         return rows
 
     def get_delivery(self, delivery_id: str, as_of: str | None = None) -> DeliveryRecord | None:
-        conn = _ro_conn("delivery_report.sqlite")
+        conn = self._open_database("delivery_report.sqlite")
         if as_of:
             row = conn.execute(
                 "SELECT * FROM delivery_report WHERE delivery_id = ? AND delivery_date <= ?",
@@ -257,7 +261,7 @@ class EvidenceStore:
         self, delivery_id: str, success_event: str, as_of: str
     ) -> OutcomeSnapshot | None:
         """Selects the authoritative outcome snapshot at <= as_of (latest reported_on)."""
-        conn = _ro_conn("outcome_reports.sqlite")
+        conn = self._open_database("outcome_reports.sqlite")
         rows = [
             dict(r)
             for r in conn.execute(
@@ -272,12 +276,15 @@ class EvidenceStore:
             return None
         top = rows[0]
         status = "confirmed"
-        if top["count"] is None:
-            status = "pending" if (top["settles_on"] and top["settles_on"] > as_of) else "unavailable"
+        if top["settles_on"] and top["settles_on"] > as_of:
+            status = "pending"
+            top["count"] = None
+        elif top["count"] is None:
+            status = "unavailable"
         return OutcomeSnapshot(**top, status=status)
 
     def get_funnel_snapshots(self, delivery_id: str, as_of: str) -> list[OutcomeSnapshot]:
-        conn = _ro_conn("outcome_reports.sqlite")
+        conn = self._open_database("outcome_reports.sqlite")
         rows = [
             dict(r)
             for r in conn.execute(
@@ -302,7 +309,7 @@ class EvidenceStore:
     def get_secondary_snapshot(
         self, delivery_id: str, metric: str, as_of: str
     ) -> SecondarySnapshot | None:
-        conn = _ro_conn("secondary_reports.sqlite")
+        conn = self._open_database("secondary_reports.sqlite")
         rows = [
             dict(r)
             for r in conn.execute(
@@ -318,8 +325,13 @@ class EvidenceStore:
         top = rows[0]
         num = top["numerator"]
         den = top["denominator"]
-        if num is None:
-            status = "pending" if (top["settles_on"] and top["settles_on"] > as_of) else "unavailable"
+        if top["settles_on"] and top["settles_on"] > as_of:
+            status = "pending"
+            top["numerator"] = None
+            top["denominator"] = None
+            val_pct = None
+        elif num is None:
+            status = "unavailable"
             val_pct = None
         elif den is None or den == 0:
             status = "unavailable"
@@ -335,7 +347,7 @@ class EvidenceStore:
         """Returns all limit records up to reported_on <= as_of grouped by (scope_id, ad_id)."""
         if not scope_ids:
             return {}
-        conn = _ro_conn("ad_limits.sqlite")
+        conn = self._open_database("ad_limits.sqlite")
         ph = ",".join("?" * len(scope_ids))
         rows = [
             dict(r)
@@ -364,7 +376,7 @@ class EvidenceStore:
             if not (r.is_visible_at_cutoff and r.is_effective_at_cutoff):
                 continue
             rl = r.reason.lower()
-            if "not approved for the current booking" in rl:
+            if "provisional" in rl or "not approved for the current booking" in rl:
                 continue
             if "next-cycle finance revision" in rl:
                 continue
@@ -494,7 +506,7 @@ class EvidenceStore:
     def get_ab_tests_for_deliveries(self, delivery_ids: list[str], as_of: str) -> list[dict[str, Any]]:
         if not delivery_ids:
             return []
-        conn = _ro_conn("ab_tests.sqlite")
+        conn = self._open_database("ab_tests.sqlite")
         ph = ",".join("?" * len(delivery_ids))
         comp_ids = [
             r[0]
@@ -520,7 +532,7 @@ class EvidenceStore:
     def get_video_segments(self, delivery_ids: list[str], as_of: str) -> list[dict[str, Any]]:
         if not delivery_ids:
             return []
-        conn = _ro_conn("video_segment_metrics.sqlite")
+        conn = self._open_database("video_segment_metrics.sqlite")
         ph = ",".join("?" * len(delivery_ids))
         rows = [
             dict(r)
@@ -536,7 +548,7 @@ class EvidenceStore:
         peer_ads = [a for a in self._ads.values() if a.campaign_id == campaign_id and a.ad_source == "peer"]
         if not peer_ads:
             return []
-        conn = _ro_conn("delivery_report.sqlite")
+        conn = self._open_database("delivery_report.sqlite")
         ph = ",".join("?" * len(peer_ads))
         rows = [
             dict(r)
@@ -550,6 +562,9 @@ class EvidenceStore:
 
     def get_record_by_id(self, source_id: str) -> dict[str, Any] | None:
         """Evidence lookup tool by source_id for the Evidence Centre & API."""
+        if source_id.startswith("campaign_"):
+            brief = self.get_brief(source_id)
+            return {"source_type": "campaign_brief", "record": brief} if brief else None
         if source_id.startswith("case_"):
             try:
                 req, sp = self.get_request(source_id)
@@ -557,7 +572,7 @@ class EvidenceStore:
             except KeyError:
                 return None
         if source_id.startswith("ad-limit_"):
-            conn = _ro_conn("ad_limits.sqlite")
+            conn = self._open_database("ad_limits.sqlite")
             r = conn.execute("SELECT * FROM ad_limits WHERE limit_id = ?", (source_id,)).fetchone()
             conn.close()
             return {"source_type": "ad_limit", "record": dict(r)} if r else None
@@ -571,22 +586,22 @@ class EvidenceStore:
             dl = self.get_delivery(source_id)
             return {"source_type": "delivery", "record": dl.model_dump()} if dl else None
         if source_id.startswith("outcome-report_"):
-            conn = _ro_conn("outcome_reports.sqlite")
+            conn = self._open_database("outcome_reports.sqlite")
             r = conn.execute("SELECT * FROM outcome_reports WHERE report_id = ?", (source_id,)).fetchone()
             conn.close()
             return {"source_type": "outcome_report", "record": dict(r)} if r else None
         if source_id.startswith("secondary-report_"):
-            conn = _ro_conn("secondary_reports.sqlite")
+            conn = self._open_database("secondary_reports.sqlite")
             r = conn.execute("SELECT * FROM secondary_reports WHERE report_id = ?", (source_id,)).fetchone()
             conn.close()
             return {"source_type": "secondary_report", "record": dict(r)} if r else None
         if source_id.startswith("ab-test_"):
-            conn = _ro_conn("ab_tests.sqlite")
+            conn = self._open_database("ab_tests.sqlite")
             rows = [dict(r) for r in conn.execute("SELECT * FROM ab_tests WHERE comparison_id = ?", (source_id,)).fetchall()]
             conn.close()
             return {"source_type": "ab_test", "record": rows} if rows else None
         if source_id.startswith("video-segment_"):
-            conn = _ro_conn("video_segment_metrics.sqlite")
+            conn = self._open_database("video_segment_metrics.sqlite")
             r = conn.execute("SELECT * FROM video_segment_metrics WHERE segment_report_id = ?", (source_id,)).fetchone()
             conn.close()
             return {"source_type": "video_segment", "record": dict(r)} if r else None

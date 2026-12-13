@@ -39,12 +39,15 @@ export function App() {
 
   useEffect(() => {
     if (!selectedCaseId) return;
+    let cancelled = false;
+    setActivePlan(null);
     setLoadingPlan(true);
     api
       .solveCase(selectedCaseId)
-      .then(setActivePlan)
-      .catch(() => {})
-      .finally(() => setLoadingPlan(false));
+      .then((plan) => { if (!cancelled) setActivePlan(plan); })
+      .catch(() => { if (!cancelled) setActivePlan(null); })
+      .finally(() => { if (!cancelled) setLoadingPlan(false); });
+    return () => { cancelled = true; };
   }, [selectedCaseId]);
 
   const enterAgent = (caseId?: string) => {

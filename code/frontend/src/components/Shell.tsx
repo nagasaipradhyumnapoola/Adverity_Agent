@@ -64,10 +64,7 @@ export const Shell: React.FC<ShellProps> = ({
             })}
           </nav>
 
-          <div className="hidden lg:flex items-center gap-2 text-xs text-[#A3A3A3] tabular-nums shrink-0">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#E5E5E5]" />
-            <span>500/500 Verified</span>
-          </div>
+
         </div>
       </header>
 

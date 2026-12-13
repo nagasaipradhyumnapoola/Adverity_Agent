@@ -69,7 +69,7 @@ export const RunsView: React.FC<Props> = ({
     const timer = setInterval(() => {
       api.getRun(activeRunId).then((r) => {
         setActiveRun(r);
-        if (r.status === "completed" || r.status === "cancelled") {
+        if (r.status === "completed" || r.status === "cancelled" || r.status === "failed") {
           clearInterval(timer);
           refresh();
         }
@@ -135,6 +135,9 @@ export const RunsView: React.FC<Props> = ({
     try {
       const res = await api.prepareSubmission();
       setPkgResult(res);
+    } catch (error) {
+      setPkgResult(null);
+      setUploadStatus(String(error));
     } finally {
       setSubmittingPkg(false);
     }
@@ -439,11 +442,11 @@ export const RunsView: React.FC<Props> = ({
             <div className="space-y-2.5 text-xs tabular-nums">
               {[
                 ["Calls Executed", String(usage.total_calls ?? 0)],
-                ["Input Tokens", String(usage.total_input_tokens ?? 0)],
-                ["Output Tokens", String(usage.total_output_tokens ?? 0)],
+                ["Input Tokens", String(usage.input_tokens ?? 0)],
+                ["Output Tokens", String(usage.output_tokens ?? 0)],
                 ["Avg Latency", `${String(usage.avg_latency_ms ?? 0)} ms`],
                 ["Retries", String(usage.total_retries ?? 0)],
-                ["Measured Inference Cost", `$${Number(usage.total_estimated_cost_usd ?? 0).toFixed(2)}`],
+                ["Measured Inference Cost", `$${Number(usage.estimated_total_cost_usd ?? 0).toFixed(2)}`],
               ].map(([k, v]) => (
                 <div key={k} className="flex justify-between py-1.5 border-b border-white/[0.06]">
                   <span className="text-[#A3A3A3]">{k}</span>

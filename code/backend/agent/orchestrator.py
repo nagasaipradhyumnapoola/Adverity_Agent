@@ -4,7 +4,7 @@ from __future__ import annotations
 import time
 from typing import Any
 
-from backend.config import Settings, get_settings
+from backend.config import PROMPTS_DIR, Settings, get_settings
 from backend.evidence.engine import EvidenceStore
 from backend.intelligence.creative import CreativeAnalyzer
 from backend.intelligence.experiments import (
@@ -89,6 +89,7 @@ class AgentOrchestrator:
         override_as_of: str | None = None,
         override_budget_usd: float | None = None,
     ) -> DecisionPlan:
+        started = time.perf_counter()
         trace: list[TraceStep] = []
 
         # Step 1: Load Request & Brief
@@ -181,6 +182,9 @@ class AgentOrchestrator:
                 seen_ref_ids.add(sid)
                 evidence_refs.append({"source_id": sid, "detail": detail})
 
+        if brief:
+            add_ref(intent.campaign_id, f"Client brief {brief['filename']} defines the campaign audience and qualifying outcome.")
+
         for s in scopes:
             cap_txt = f"${s.max_spend_usd:g}" if s.max_spend_usd is not None else "uncapped"
             add_ref(
@@ -207,10 +211,12 @@ class AgentOrchestrator:
             clean_dlist = []
             for d_item in dlist:
                 contam, _ = is_delivery_refill_contaminated(ab_by_del.get(d_item.delivery_id, []))
-                if not contam:
+                if contam:
+                    add_ref(d_item.delivery_id, f"{d_item.delivery_id} is a contaminated refill and was excluded from the decision.")
+                else:
                     clean_dlist.append(d_item)
             if not clean_dlist:
-                clean_dlist = dlist
+                continue
 
             dl = clean_dlist[0]
             sc = scope_map[sid_key]
@@ -238,7 +244,7 @@ class AgentOrchestrator:
                 total_spend = dl.spend_usd
                 total_imp = dl.impressions or 0
                 total_clicks = dl.clicks or 0
-                qual_out = out_snap.count if out_snap else None
+                qual_out = out_snap.count if out_snap and out_snap.status == "confirmed" else None
                 out_status = out_snap.status if out_snap else "unavailable"
                 sec_val = sec_snap.value_pct if sec_snap else None
                 sec_status = sec_snap.status if sec_snap else "unavailable"
@@ -270,9 +276,9 @@ class AgentOrchestrator:
                             "spend_usd": d_item.spend_usd,
                             "impressions": d_item.impressions or 0,
                             "clicks": d_item.clicks or 0,
-                            "qualifying_outcomes": o_i.count if o_i else None,
-                            "sec_numerator": s_i.numerator if s_i else None,
-                            "sec_denominator": s_i.denominator if s_i else None,
+                            "qualifying_outcomes": o_i.count if o_i and o_i.status == "confirmed" else None,
+                            "sec_numerator": s_i.numerator if s_i and s_i.status == "confirmed" else None,
+                            "sec_denominator": s_i.denominator if s_i and s_i.status == "confirmed" else None,
                         }
                     )
                 agg = aggregate_deliveries(agg_items)
@@ -286,7 +292,8 @@ class AgentOrchestrator:
                 sec_val = agg["secondary_rate_pct"]
                 sec_status = "confirmed" if sec_val is not None else (sec_snap.status if sec_snap else "unavailable")
 
-            meets_sec = check_secondary_limit(sec_val, intent.secondary_operator, intent.secondary_limit_pct) if sec_status == "confirmed" else None
+            raw_secondary_rate = sec_num / sec_den * 100 if sec_num is not None and sec_den else None
+            meets_sec = check_secondary_limit(raw_secondary_rate, intent.secondary_operator, intent.secondary_limit_pct) if sec_status == "confirmed" else None
 
             # Primary metric calculation
             unit_val = (
@@ -353,6 +360,8 @@ class AgentOrchestrator:
                 rej_reasons.append("non_campaign_ad")
             if eff_ad_cap is not None and eff_ad_cap <= 0:
                 rej_reasons.append("zero_ad_limit")
+            if active_lim and active_lim.remaining_capacity == 0:
+                rej_reasons.append("no_remaining_capacity")
             if not creative_ok:
                 rej_reasons.append("failed_creative_clearance")
             if out_status != "confirmed" or qual_out is None:
@@ -378,7 +387,12 @@ class AgentOrchestrator:
                         }
                     )
 
-            primary_detail = MetricDetail(name=p_name, value=p_val, unit=p_unit, status=out_status)
+            primary_status = out_status
+            if p_val is None and out_status == "confirmed":
+                primary_status = "unavailable"
+            if p_val is not None and block_price is not None and is_block and p_name != "cost_per_outcome":
+                primary_status = "projected"
+            primary_detail = MetricDetail(name=p_name, value=p_val, unit=p_unit, status=primary_status)
             secondary_detail = SecondaryMetricDetail(
                 name=intent.secondary_metric,
                 value=sec_val,
@@ -464,10 +478,9 @@ class AgentOrchestrator:
                 None,
             )
             if cand and cand.delivery_id:
-                add_ref(
-                    cand.delivery_id,
-                    f"{cand.ad_variant_id} ran in {cand.region or cand.scope_id} and spent ${cand.spend_usd:g} for {cand.qualifying_outcomes} outcomes.",
-                )
+                for delivery in grouped_dels[(cand.scope_id, cand.ad_variant_id)]:
+                    if not is_delivery_refill_contaminated(ab_by_del.get(delivery.delivery_id, []))[0]:
+                        add_ref(delivery.delivery_id, f"{cand.ad_variant_id} spent USD {delivery.spend_usd:g} in {cand.region or cand.scope_id}.")
         self._trace(
             trace,
             node_id="optimizer",
@@ -500,7 +513,9 @@ class AgentOrchestrator:
             deliveries_by_id=deliveries_by_id,
             peer_deliveries=peer_deliveries,
             best_ad_id=best_ad_id,
-            ab_rows=[],
+            ab_rows=ab_rows,
+            question=req.question,
+            funded_ad_ids={a["ad_variant_id"] for a in allocations},
         )
         for cr in cre_refs:
             add_ref(cr["source_id"], cr["detail"])
@@ -514,6 +529,7 @@ class AgentOrchestrator:
             available_after_rollout_usd=float(unallocated),
             test_specs=collected_test_specs,
             creative_recs=creative_recs,
+            completed=comparisons,
         )
         if proposed:
             comparisons.append(proposed)
@@ -572,12 +588,12 @@ class AgentOrchestrator:
 
         # Step 11: Independent Verification + Bounded Targeted Repair Loop
         t0 = time.perf_counter()
-        verdict, checks = self.evaluator.evaluate(plan)
+        verdict, checks = self.evaluator.evaluate(plan, request_override=req if (override_as_of or override_budget_usd is not None) else None)
         repairs = 0
         while verdict == "FAIL" and repairs < 2:
             repairs += 1
             plan = self._repair_plan(plan, checks)
-            verdict, checks = self.evaluator.evaluate(plan)
+            verdict, checks = self.evaluator.evaluate(plan, request_override=req if (override_as_of or override_budget_usd is not None) else None)
             self._trace(
                 trace,
                 node_id="verifier",
@@ -602,7 +618,8 @@ class AgentOrchestrator:
             outputs={"verdict": verdict, "checks": [c.model_dump() for c in checks]},
         )
 
-        # Record deterministic engine usage event (0 fabricated tokens)
+        plan.trace = trace
+        # Record elapsed wall time once because subordinate tool spans may overlap.
         self.usage.record(
             run_id=run_id,
             case_id=case_id,
@@ -610,7 +627,7 @@ class AgentOrchestrator:
             model="deterministic-engine",
             input_tokens=0,
             output_tokens=0,
-            latency_ms=sum(s.duration_ms for s in trace),
+            latency_ms=(time.perf_counter() - started) * 1000,
             calls=len(trace),
             measured=True,
         )
@@ -667,6 +684,12 @@ class AgentOrchestrator:
             parts.append("Fund " + "; ".join(alloc_descs) + ".")
             if unallocated > 0:
                 parts.append(f"Leave ${unallocated:g} unallocated after binding caps and guardrails.")
+
+        for comparison in comparisons:
+            if comparison["status"] == "analyzed" and "prevent crediting the opening" in comparison["finding"]:
+                parts.append(f"{comparison['comparison_id']} cannot isolate the opening because assignment or pacing differed.")
+            elif comparison["status"] == "analyzed" and "compares whole ads" in comparison["finding"]:
+                parts.append(f"{comparison['comparison_id']} supports comparing whole variants. Its creative changes cannot be credited separately.")
 
         # Specific sub-question quantitative answers
         if "per $100" in ql and funded_cands:
@@ -728,6 +751,10 @@ class AgentOrchestrator:
                 f"Rejected {bw.ad_variant_id} in {bw.region or bw.scope_id} ({', '.join(bw.rejection_reasons)})."
             )
 
+        for rec in creative_recs:
+            if rec.get("peer_ad_id"):
+                parts.append(rec["reason"])
+
         # Add proposed test feasibility summary if applicable
         for comp in comparisons:
             if comp.get("status") == "proposed" and "fits_budget" in comp:
@@ -736,6 +763,10 @@ class AgentOrchestrator:
                     f"Proposed test (${comp.get('estimated_cost_usd'):g}) {fit_txt} the ${comp.get('available_for_test_usd'):g} post-rollout balance"
                     + (f" (fits_deadline={comp['fits_deadline']}, result_date={comp.get('result_date')})." if "fits_deadline" in comp else ".")
                 )
+                if comp.get("affordable_per_arm_usd") is not None:
+                    margin = comp["budget_margin_usd"]
+                    headroom = f"USD {margin:g} remains" if margin >= 0 else f"USD {-margin:g} more is needed"
+                    parts.append(f"The balance supports USD {comp['affordable_per_arm_usd']:g} per arm after the setup charge. {headroom} against the proposed full test cost.")
         return " ".join(parts)
 
     def answer_followup(self, case_id: str, user_question: str) -> dict[str, Any]:
@@ -755,7 +786,27 @@ class AgentOrchestrator:
                 "plan": sim_plan.model_dump(),
             }
 
-        if any(k in ql for k in ["reject", "cheapest", "why not", "excluded"]):
+        topic = None
+        if self.settings.enable_llm_synthesis:
+            model_started = time.perf_counter()
+            classified = self.provider.complete_json(
+                run_id="workspace_qa", case_id=case_id,
+                system_prompt=(PROMPTS_DIR / "followup_routing.txt").read_text(encoding="utf-8"),
+                user_prompt=user_question[:1200],
+            )
+            if isinstance(classified, dict) and classified.get("topic") in (
+                "rejected", "budget", "creative", "experiment", "summary",
+            ):
+                topic = classified["topic"]
+                plan.trace.append(TraceStep(
+                    step_id=f"step_{len(plan.trace)+1:02d}", node_id="intent_compiler",
+                    tool_name="model_classify_followup", phase="Interactive", status="ok",
+                    duration_ms=round((time.perf_counter() - model_started) * 1000, 2),
+                    summary=f"Provider or cached response classified question as {topic}.",
+                    outputs={"topic": topic},
+                ))
+
+        if topic == "rejected" or (topic is None and any(k in ql for k in ["reject", "cheapest", "why not", "excluded"])):
             rejs = [c for c in plan.candidates if not c.eligible_for_funding]
             lines = [
                 f"- {c.ad_variant_id} ({c.region or c.scope_id}): CPO=${c.primary.value}, {c.secondary.name}={c.secondary.value}% ({c.secondary.status}), rejected due to {', '.join(c.rejection_reasons)}."
@@ -767,14 +818,14 @@ class AgentOrchestrator:
                 "plan": plan.model_dump(),
             }
 
-        if any(k in ql for k in ["unallocated", "remaining", "prevent", "cap", "left"]):
+        if topic == "budget" or (topic is None and any(k in ql for k in ["unallocated", "remaining", "prevent", "cap", "left"])):
             return {
                 "answer": f"Unallocated budget is ${plan.unallocated_budget_usd:g}. {plan.rationale}",
                 "tools_invoked": ["solve_constrained_allocation", "independent_verification"],
                 "plan": plan.model_dump(),
             }
 
-        if any(k in ql for k in ["video", "creative", "image", "copy", "edit", "timestamp"]):
+        if topic == "creative" or (topic is None and any(k in ql for k in ["video", "creative", "image", "copy", "edit", "timestamp"])):
             if plan.creative_recommendations:
                 recs_txt = "; ".join(f"{r['ad_variant_id']} [{r.get('reference')}]: {r['proposed_change']}" for r in plan.creative_recommendations)
                 return {
@@ -783,7 +834,7 @@ class AgentOrchestrator:
                     "plan": plan.model_dump(),
                 }
 
-        if any(k in ql for k in ["experiment", "a/b", "test", "reliable", "confound"]):
+        if topic == "experiment" or (topic is None and any(k in ql for k in ["experiment", "a/b", "test", "reliable", "confound"])):
             if plan.comparisons:
                 comp_txt = "; ".join(f"[{c['status']}] {c.get('finding') or c.get('decision_rule')}" for c in plan.comparisons)
                 return {

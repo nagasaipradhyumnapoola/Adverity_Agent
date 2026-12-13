@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 from backend.agent.orchestrator import AgentOrchestrator
@@ -62,8 +63,13 @@ def evaluate_plans(
 
     if write_reports:
         EVALUATION_DIR.mkdir(parents=True, exist_ok=True)
-        _write_evaluation_md(EVALUATION_DIR / "evaluation.md", summary)
-        _write_usage_md(EVALUATION_DIR / "usage_report.md", usage_summary, run_id=run_id)
+        with TemporaryDirectory(dir=EVALUATION_DIR, prefix=".report-") as staging:
+            verdict_path = Path(staging) / "evaluation.md"
+            usage_path = Path(staging) / "usage_report.md"
+            _write_evaluation_md(verdict_path, summary)
+            _write_usage_md(usage_path, usage_summary, run_id=run_id)
+            verdict_path.replace(EVALUATION_DIR / verdict_path.name)
+            usage_path.replace(EVALUATION_DIR / usage_path.name)
         TRACES_DIR.mkdir(parents=True, exist_ok=True)
         (TRACES_DIR / f"{run_id}_eval.json").write_text(
             json.dumps(summary, indent=2), encoding="utf-8"
@@ -98,12 +104,15 @@ def _write_evaluation_md(path: Path, summary: dict[str, Any]) -> None:
 
 
 def _write_usage_md(path: Path, usage: dict[str, Any], *, run_id: str) -> None:
+    inference_calls = sum(b["calls"] for b in usage.get("by_model", []) if b["provider"] != "local")
+    engine_steps = usage["total_calls"] - inference_calls
     lines = [
         "# Adverity Agent — Token Usage and Cost Report",
         "",
         f"- **Run ID:** `{run_id}`",
         f"- **Requests Processed:** {usage['requests_count']}",
-        f"- **Total Tool/Engine/Model Calls:** {usage['total_calls']}",
+        f"- **External or local-model inference calls:** {inference_calls}",
+        f"- **Deterministic tool steps:** {engine_steps}",
         f"- **Input Tokens:** {usage['input_tokens']}",
         f"- **Output Tokens:** {usage['output_tokens']}",
         f"- **Cached Tokens:** {usage['cached_tokens']}",
@@ -127,7 +136,7 @@ def _write_usage_md(path: Path, usage: dict[str, Any], *, run_id: str) -> None:
             "",
             "## Pricing Assumptions & Efficiency Notes",
             "- All numeric calculations, SQLite temporal evidence retrieval, constraint optimization (SciPy MILP/LP), creative media inspection (FFmpeg + Pillow + WinRT OCR), and independent verification execute deterministically in Python (`local/deterministic-engine`, $0.00 token cost).",
-            "- Optional LLM synthesis calls (when an authorized provider key is configured and `ADVERITY_ENABLE_LLM=1`) are tracked per call with content-addressed SHA-256 caching and published per-1M token pricing.",
+            "- Workspace follow-up routing can use an optional provider. The scored generation and evaluator use the deterministic local tools.",
             "- Zero fabricated token counts or costs are reported.",
         ]
     )
