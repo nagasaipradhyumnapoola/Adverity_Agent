@@ -1,0 +1,25 @@
+# Competition submission & sensitive artifacts (keep out of version control per AGENTS.md)
+log.txt
+output.csv
+code.zip
+chat_transcript.zip
+agent-trace.zip
+agent-trace/
+submission-stage/
+
+# Secrets & local environment
+.env
+*.env.local
+.venv/
+venv/
+
+# Caches & build artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+code/.cache/
+code/traces/
+code/frontend/node_modules/
+code/frontend/dist/
+.DS_Store
+Thumbs.db
